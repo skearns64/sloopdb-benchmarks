@@ -70,3 +70,18 @@ dotenv -f "$ENV_FILE" run -- python3 generation/editorial.py generation/pilot-us
 ```
 
 **Scale-up decision.** First sample 500 products stratified by department, brand tier, missingness, private label, prep sensitivity and confusable variants. Have reviewers score paired, blinded candidates for correct identity, unsupported claims, usefulness and duplication. Return exact counts of publishable, edit-needed and reject by task. Prefer the two local workers for short copy when quality holds; route difficult records to a hosted writer only where measured acceptance or turnaround justifies it. A factual gap goes back to the vendor or remains unknown. Further generation is optional for products with adequate existing copy.
+
+## Full local-GPU description run
+
+`bulk_copy.py` writes one short factual description per selected FDC product. The live release uses the same 12B Gemma checkpoint on both GPU workers. The model sees the supplier's product name, brand, category and a bounded ingredient excerpt. The brief omits restricted marketing claims and excludes preparation and serving advice. Original source records retain all their fields.
+
+```sh
+python3 generation/bulk_copy.py prepare branded-120k work
+# Run each command on the corresponding GPU host, with its local service URL and served model ID.
+python3 generation/bulk_copy.py write work/amd.jsonl amd-output --endpoint "$AMD_URL" --model "$AMD_MODEL" --parallel 4
+python3 generation/bulk_copy.py write work/cuda.jsonl cuda-output --endpoint "$CUDA_URL" --model "$CUDA_MODEL" --parallel 16
+# After copying both finished shard files back to the release host:
+python3 generation/bulk_copy.py assemble branded-120k gemma-120k amd-output/descriptions.jsonl cuda-output/descriptions.jsonl
+```
+
+Each worker requires a loopback endpoint. Its SQLite checkpoint lets the same command resume after an interruption. Invalid responses are retried, unresolved IDs remain eligible on the next pass, and a shard publishes only with full coverage. The final assembler checks every FDC ID, GTIN and retailer item against the frozen input; it rejects duplicate, missing and structurally invalid descriptions. The output is a separate editorial JSONL file plus a release manifest. The text is machine-generated and automatically screened. Supplier records remain the authority on ingredients, dietary claims and package information.
