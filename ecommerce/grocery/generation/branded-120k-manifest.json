@@ -1,0 +1,30 @@
+{
+  "generator_version": 1,
+  "source_archive": "grocery-fdc-branded-20250424.zip",
+  "source_sha256": "a870f303ac28d837d516c6f3a7a98dce19b52279ca45ca6143c0c2e01bf51de1",
+  "as_of": "2025-04-24",
+  "seed": 42,
+  "eligible_gtins": 426626,
+  "files": {
+    "supplier_labels.jsonl": {
+      "rows": 120000,
+      "sha256": "ea86a3c1699b702c8c0477e031730fbc62becaaaf8df3aa77a9050397e1eb39e",
+      "bytes": 108484903
+    },
+    "retail_item_master.csv": {
+      "rows": 120000,
+      "sha256": "4827fe87727d2e1854788b8ee0bc74a6a1d1186903d3ad9aaa2fd0fc373d83e2",
+      "bytes": 11537279
+    },
+    "nutrient.csv": {
+      "rows": 477,
+      "sha256": "a899378b7dd100f626d66921eb6c66485c00d5b52933d4a0f71d2e4419cc32d2",
+      "bytes": 17540
+    },
+    "food_nutrient.csv": {
+      "rows": 1645939,
+      "sha256": "714b335c9971c8839e5f3d03dad8ab33acb140de2b6da33eb23fb5aa47e112aa",
+      "bytes": 60620580
+    }
+  }
+}
