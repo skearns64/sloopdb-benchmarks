@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Market Street · Taco night</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fbf8ee;color:#1e3529;font:16px/1.45 "DM Sans",system-ui,sans-serif}header{padding:1rem 5vw;background:#234d3b;color:#fff9e5;display:flex;align-items:center;justify-content:space-between;gap:1rem}header b{font:italic bold 1.7rem Georgia,serif}main{max-width:1200px;margin:auto;padding:2.5rem 4vw}h1,h2{font-family:Georgia,serif;font-weight:500}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;margin:0}h2{font-size:1.7rem;margin:.2rem 0 1rem}.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;margin:2rem 0}article{padding:1.5rem;background:#fff;border:1px solid #cccabe;border-radius:.5rem}.row{display:flex;align-items:baseline;justify-content:space-between;gap:.8rem;padding:.7rem 0;border-bottom:1px solid #dfdfd0}button,input,select{font:inherit;border:1px solid #859084;border-radius:.3rem;padding:.55rem .8rem}button{background:#25573d;color:white;cursor:pointer}button:disabled{opacity:.45}small{display:block;color:#526354}#backend{color:#e3efdc}#promise{font-weight:650}#clock{color:#485f4a}form,.actions{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}#catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:.75rem;margin-top:1rem}#catalog article{padding:1rem}#catalog p{margin:.4rem 0}#error{color:#922b23}#error:empty{display:none}@media(max-width:720px){.grid{grid-template-columns:1fr;gap:1rem}header{flex-wrap:wrap}}
+</style><header><b>Market Street</b><small id="backend"></small></header><main><h1>Taco night for four</h1>
+<p>Gluten-free · $11 grocery budget · Pickup by 6 pm</p><label>Shop at <select id="store"></select></label>
+<p id="error" role="alert"></p><div class="grid"><article><h2>Your basket</h2><div id="basket"></div><p id="total"></p><p id="promise"></p></article>
+<article><h2>Store operations</h2><p id="clock"></p><p id="last"></p><div class="actions"><button id="next"></button><button id="restart">Restart demo</button></div></article></div>
+<h2>Search this store</h2><form><input id="q" type="search" placeholder="Try corn tortillas" aria-label="Search groceries"><button>Search</button></form><section id="catalog" aria-label="Search results"></section></main>
+<script>
+const el=k=>document.getElementById(k),money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
+let step=0,request=0;
+function add(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+async function api(path,opts){const r=await fetch(path,opts),v=await r.json();if(!r.ok)throw Error(v.error);return v}
+async function load(){const id=++request,d=await api('/market?'+new URLSearchParams({store:el('store').value||'elm',q:el('q').value}));if(request!==id)return;
+ if(!el('store').options.length)for(const s of d.stores)el('store').add(new Option(s.name,s.id));
+ step=d.step;el('backend').textContent=d.backend;el('clock').textContent=d.now.replace('T',' · ')+' local time';
+ el('last').textContent=step?'Last event: '+d.events[step-1]:'Opening inventory';
+ el('next').textContent=d.events[step]||'Timeline complete';el('next').disabled=step===d.events.length;
+ el('basket').replaceChildren(...d.basket.items.map(r=>{const n=add('div','');n.className='row';const name=add('div',r.title);name.append(add('small',r.take+' '+r.unit));n.append(name,add('b',money(r.cents)));return n}));
+ el('total').textContent='Estimated subtotal '+money(d.basket.total);el('promise').textContent=d.basket.eligible?'Pickup available by 6 pm':d.basket.missing.length?'Missing: '+d.basket.missing.join(', '):!d.basket.slot?'Pickup window closed':'Over budget';
+ el('catalog').replaceChildren(...d.hits.map(r=>{const n=add('article','');n.append(add('small',r.department+' · '+r.brand),add('b',r.title),add('p',r.description),add('small',r.quantity+' '+r.unit+' · '+money(r.cents)+(r.weighted?' / kg':'')),add('small',r.available+(r.weighted?' g':' packs')+' available'),add('small',{'yes':'Gluten-free label','no':'Contains gluten','unknown':'Gluten label unknown'}[r.gf_label]));if(r.review){const details=add('details','');details.append(add('summary',r.review.stars+' ★ · Shopper review'),add('p',r.review.text));n.append(details)}return n}));
+ if(!d.hits.length)el('catalog').textContent='No matching groceries at this store.'}
+async function run(f){try{el('error').textContent='';await f()}catch(e){el('error').textContent=e.message}}
+async function eventAt(path){await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step})});await load()}
+el('store').onchange=()=>run(load);el('next').onclick=()=>run(()=>eventAt('/advance'));el('restart').onclick=()=>run(()=>eventAt('/restart'));document.querySelector('form').onsubmit=e=>{e.preventDefault();run(load)};run(load)
+</script></html>

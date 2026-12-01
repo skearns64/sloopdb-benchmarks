@@ -1,0 +1,31 @@
+id	brand	product	department	role	unit	quantity	price_cents	gf_label	ingredients	contains
+t01	Mesa Market	White corn tortillas	Bakery	tortillas	count	12	279	yes	white corn masa;water;lime	""
+t02	Casa Verde	Yellow corn tortillas	Bakery	tortillas	count	12	329	yes	yellow corn masa;water;lime	""
+t03	Mesa Market	Soft flour tortillas	Bakery	tortillas	count	12	199	no	wheat flour;water;canola oil;salt	wheat
+t04	Campo Azul	Blue corn tortillas	Bakery	tortillas	count	12	299	unknown	blue corn masa;water	""
+b01	Valley Pantry	Black beans in water	Pantry	beans	g	425	129	yes	black beans;water;salt	""
+b02	Casa Verde	Pinto beans	Pantry	beans	g	425	139	yes	pinto beans;water;salt	""
+s01	Casa Verde	Mild tomato salsa	Pantry	salsa	g	450	299	yes	tomatoes;onion;jalapeno;lime juice;salt	""
+s02	Mesa Market	Roasted tomatillo salsa	Pantry	salsa	g	450	349	yes	tomatillos;onion;green chile;salt	""
+a01	Orchard Lane	Hass avocados	Produce	avocado	kg	1	499	yes	avocado	""
+a02	Canyon Farms	Green skin avocados	Produce	avocado	kg	1	549	yes	avocado	""
+d01	Brook Dairy	Sharp cheddar	Dairy	cheese	g	225	399	yes	milk;cultures;salt;enzymes	milk
+d02	Brook Dairy	Plain Greek yogurt	Dairy	yogurt	g	450	389	yes	cultured milk	milk
+d03	Fair Meadow	Sour cream	Dairy	cream	g	225	249	unknown	cultured cream	milk
+p01	Canyon Farms	Limes	Produce	citrus	count	1	49	yes	lime	""
+p02	Orchard Lane	Cilantro bunch	Produce	herbs	count	1	99	yes	cilantro	""
+p03	Orchard Lane	Yellow onions	Produce	onion	kg	1	199	yes	onion	""
+p04	Canyon Farms	Grape tomatoes	Produce	tomato	g	280	299	yes	tomatoes	""
+f01	Frost Creek	Frozen sweet corn	Frozen	corn	g	340	189	yes	corn	""
+f02	Frost Creek	Frozen pepper strips	Frozen	peppers	g	340	269	yes	red peppers;green peppers	""
+n01	Valley Pantry	Sea salt tortilla chips	Snacks	chips	g	250	299	yes	corn;sunflower oil;salt	""
+n02	River Mill	Pretzel twists	Snacks	pretzels	g	225	229	no	wheat flour;salt;yeast	wheat
+r01	Valley Pantry	Long grain brown rice	Pantry	rice	g	900	349	yes	brown rice	""
+r02	North Mill	Pearl barley	Pantry	grains	g	450	239	no	pearled barley	""
+j01	Orchard Lane	Pressed apple juice	Beverages	juice	ml	946	379	yes	apple juice	""
+j02	Harbor Spring	Lime sparkling water	Beverages	water	ml	355	99	unknown	carbonated water;lime flavor	""
+e01	Fair Meadow	Large brown eggs	Dairy	eggs	count	12	379	yes	eggs	egg
+m01	Canyon Farms	Ground turkey	Meat	turkey	kg	1	999	yes	turkey	""
+m02	Harbor Catch	Salmon fillet	Seafood	fish	kg	1	1799	yes	salmon	fish
+c01	Brook Dairy	Chocolate ice cream	Frozen	dessert	ml	473	449	unknown	cream;milk;sugar;cocoa	milk
+h01	North Mill	Seeded sandwich loaf	Bakery	bread	g	450	349	no	wheat flour;water;sesame seeds;yeast;salt	wheat;sesame
