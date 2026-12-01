@@ -1,0 +1,2 @@
+{"store":"014","register":"02","business_date":"2025-06-11","ticket":"0097","type":"ITEM","line":1,"scanned":"000000000062","qty":1,"gross_cents":329,"time":"2025-06-11T16:45:00-05:00","pickup_order":"WEB-44"}
+{"store":"014","register":"02","business_date":"2025-06-11","ticket":"0097","type":"OFFER","applies_to_line":1,"offer":"LC-91","amount_cents":-50,"time":"2025-06-11T16:45:00-05:00","pickup_order":"WEB-44"}

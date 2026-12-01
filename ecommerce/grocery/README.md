@@ -2,6 +2,10 @@
 
 A shopper wants gluten-free tacos for four, a grocery subtotal under $11 and pickup by 6 pm. Elm Street has one sellable package of the promoted white corn tortillas. Reserve it and the basket switches to yellow corn tortillas. A cheaper flour tortilla and a blue corn tortilla with an unknown gluten label are on the same shelf. Neither qualifies. Switch to Lake Avenue to see the original offer at another store.
 
+The [retailer's source data model](model/README.md) defines the larger dataset, including supplier feeds, retail media, offers, loyalty, fulfillment and POS. The [generation plan](model/generation.md) sizes and sequences a common raw release for future storefront and database experiments.
+
+The [120,000-product source release and writing comparison](generation/README.md) include reproducible USDA extraction, source validation, and GPU/hosted pilot results.
+
 ## Run the pilot
 
 From this directory, with Python 3.10 or later:

@@ -1,0 +1,1 @@
+{"offer":"LC-91","title":"Save 50 cents on Casa Verde tortillas","item_numbers":["30142"],"stores":["014"],"channel":"pickup","start":"2025-06-11T15:00:00-05:00","end":"2025-06-11T19:00:00-05:00","requires":{"active_member":true,"clipped_before_checkout":true},"reward":{"cents_off":50,"per":"pack","limit_per_basket":1},"funding":"manufacturer"}
