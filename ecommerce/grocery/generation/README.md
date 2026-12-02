@@ -21,6 +21,8 @@ The verifier checks file digests, counts, unique identities, label coverage and 
 
 Run `python3 generation/campaigns.py branded-120k weekly-commercial`. At seed 42 it emits a simulated weekly circular for 32 items in eight aisles, 16 checkout incentives and 24 separately scheduled placements. It links retailer item IDs to the source release and emits category paths, item/flight windows, eligible stores and modes, search phrases and exclusions, exact product-name triggers, category placements, bid/budget and required coupons. Include the special case where a sponsored item has its regular price and a separate public deal has no flight. These invented bookings and prices imply no actual brand participation. The [trading example](../model/README.md) also supplies a coupon clip and a POS redemption. Store-wide inventory and till histories are later generation stages.
 
+The [400-store opening release](assortment.md) projects this frozen item master into retailer-native store, assortment, lot, inventory and price exports. Generate and verify all 12 million store × SKU ranges independently of the editorial run.
+
 ## Turn the pool into a retailer's catalog
 
 | Product field or department | How to populate it | What qualifies for release |
