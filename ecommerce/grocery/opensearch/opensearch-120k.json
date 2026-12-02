@@ -1,0 +1,297 @@
+{
+  "command": [
+    "bench.py",
+    "/Users/steve/code/sloopdb-benchmarks-data/grocery/branded-120k-20250424",
+    "--engine",
+    "http://127.0.0.1:19402"
+  ],
+  "index": "grocery-os-6ec9d611cc",
+  "server": {
+    "name": "grocery-benchmark-one",
+    "cluster_name": "grocery-benchmark",
+    "cluster_uuid": "Od8-HEObRmaRrwJvdRrjig",
+    "version": {
+      "distribution": "opensearch",
+      "number": "3.10.1",
+      "build_type": "tar",
+      "build_hash": "8f41a7a09efd4fc25dfb52f8fa392a1bb930c260",
+      "build_date": "2026-11-24T19:11:23Z",
+      "build_snapshot": false,
+      "lucene_version": "10.6.0",
+      "minimum_wire_compatibility_version": "2.19.0",
+      "minimum_index_compatibility_version": "2.0.0"
+    },
+    "tagline": "The OpenSearch Project: https://opensearch.org/"
+  },
+  "client_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "release": {
+    "generator_version": 1,
+    "source_archive": "grocery-fdc-branded-20250424.zip",
+    "source_sha256": "a870f303ac28d837d516c6f3a7a98dce19b52279ca45ca6143c0c2e01bf51de1",
+    "as_of": "2025-04-24",
+    "seed": 42,
+    "eligible_gtins": 426626,
+    "files": {
+      "supplier_labels.jsonl": {
+        "rows": 120000,
+        "sha256": "ea86a3c1699b702c8c0477e031730fbc62becaaaf8df3aa77a9050397e1eb39e",
+        "bytes": 108484903
+      },
+      "retail_item_master.csv": {
+        "rows": 120000,
+        "sha256": "4827fe87727d2e1854788b8ee0bc74a6a1d1186903d3ad9aaa2fd0fc373d83e2",
+        "bytes": 11537279
+      },
+      "nutrient.csv": {
+        "rows": 477,
+        "sha256": "a899378b7dd100f626d66921eb6c66485c00d5b52933d4a0f71d2e4419cc32d2",
+        "bytes": 17540
+      },
+      "food_nutrient.csv": {
+        "rows": 1645939,
+        "sha256": "714b335c9971c8839e5f3d03dad8ab33acb140de2b6da33eb23fb5aa47e112aa",
+        "bytes": 60620580
+      }
+    }
+  },
+  "skus": 120000,
+  "listing_count": 179989,
+  "search": {
+    "store": "0",
+    "term": "cheese",
+    "category": null,
+    "source_exact_matches": 2045,
+    "source_category_counts": {
+      "Cheese": 1109,
+      "Pepperoni, Salami & Cold Cuts": 10,
+      "Pickles, Olives, Peppers & Relishes": 32,
+      "Pasta by Shape & Type": 51,
+      "Pre-Packaged Fruit & Vegetables": 11,
+      "Cakes, Cupcakes, Snack Cakes": 22,
+      "Flavored Snack Crackers": 20,
+      "Pasta Dinners": 55,
+      "Pizza": 78,
+      "Biscuits/Cookies (Shelf Stable)": 1,
+      "Chips/Crisps/Snack Mixes - Natural/Extruded (Shelf Stable)": 1,
+      "Cakes - Sweet (Frozen)": 1,
+      "Prepared Soups": 1,
+      "Dough Based Products / Meals": 15,
+      "Savoury Bakery Products": 9,
+      "Cheese/Cheese Substitutes": 10,
+      "Frozen Appetizers & Hors D'oeuvres": 65,
+      "Dips & Salsa": 3,
+      "Other Frozen Desserts": 3,
+      "Other Snacks": 67,
+      "Prepared Pasta & Pizza Sauces": 11,
+      "Frozen Breakfast Sandwiches, Biscuits & Meals": 31,
+      "Crackers & Biscotti": 22,
+      "Popcorn, Peanuts, Seeds & Related Snacks": 13,
+      "Chips, Pretzels & Snacks": 33,
+      "Cake, Cookie & Cupcake Mixes": 3,
+      "Snacks": 8,
+      "Biscuits/Cookies": 5,
+      "Lunch Snacks & Combinations": 36,
+      "Frozen Dinners & Entrees": 75,
+      "Salad Dressing & Mayonnaise": 17,
+      "Frozen Prepared Sides": 9,
+      "Baking Decorations & Dessert Toppings": 4,
+      "Canned Soup": 3,
+      "Frozen Vegetables": 7,
+      "Other Cooking Sauces": 2,
+      "Other Deli": 46,
+      "Ice Cream & Frozen Yogurt": 3,
+      "Prepared Subs & Sandwiches": 14,
+      "Sausages, Hotdogs & Brats": 16,
+      "Butter & Spread": 2,
+      "Breakfast Sandwiches, Biscuits & Meals": 11,
+      "Frozen Bread & Dough": 11,
+      "Prepared Wraps and Burittos": 13,
+      "Other Soups": 2,
+      "Bacon, Sausages & Ribs": 2,
+      "Rice": 1,
+      "Seasoning Mixes, Salts, Marinades & Tenderizers": 4,
+      "Croissants, Sweet Rolls, Muffins & Other Pastries": 4,
+      "Cookies & Biscuits": 3,
+      "All Noodles": 1,
+      "Entrees, Sides & Small Meals": 3,
+      "Frozen Patties and Burgers": 4,
+      "Breads & Buns": 11,
+      "Crusts & Dough": 2,
+      "Bread & Muffin Mixes": 4,
+      "Ketchup, Mustard, BBQ & Cheese Sauce": 3,
+      "Cereal": 1,
+      "Sushi": 1,
+      "Yogurt": 2,
+      "Vegetable and Lentil Mixes": 1,
+      "Pizza Mixes & Other Dry Dinners": 2,
+      "Flavored Rice Dishes": 2,
+      "Canned & Bottled Beans": 1,
+      "Puddings & Custards": 1,
+      "French Fries, Potatoes & Onion Rings": 1,
+      "Sauces/Spreads/Dips/Condiments": 7,
+      "Other Meats": 1,
+      "Sandwiches/Filled Rolls/Wraps": 11,
+      "Deli Salads": 2,
+      "Honey": 1,
+      "Poultry, Chicken & Turkey": 1,
+      "Ready-Made Combination Meals": 2,
+      "Bread": 1,
+      "Meat/Poultry/Other Animals - Prepared/Processed": 3,
+      "Sweet Bakery Products": 1
+    }
+  },
+  "index_config": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 0,
+      "translog.durability": "request",
+      "refresh_interval": "-1"
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "sku": {
+          "type": "keyword"
+        },
+        "family": {
+          "type": "keyword"
+        },
+        "gtin14": {
+          "type": "keyword"
+        },
+        "fdc_id": {
+          "type": "keyword"
+        },
+        "title": {
+          "type": "keyword",
+          "index": false,
+          "doc_values": false
+        },
+        "department": {
+          "type": "keyword"
+        },
+        "shard": {
+          "type": "integer"
+        },
+        "store": {
+          "type": "keyword"
+        },
+        "available": {
+          "type": "integer"
+        },
+        "cents": {
+          "type": "integer"
+        },
+        "text": {
+          "type": "text",
+          "analyzer": "whitespace"
+        }
+      }
+    }
+  },
+  "durable_load_ms": 7325.497750018258,
+  "refresh_and_count_ready_ms": 8505.570625013206,
+  "full_initial_search_verified": true,
+  "steady": {
+    "wall": {
+      "n": 8,
+      "p50_ms": 14.262,
+      "p95_ms": 15.993,
+      "max_ms": 15.993,
+      "sum_ms": 109.167
+    },
+    "server_took": {
+      "n": 8,
+      "p50_ms": 6.5,
+      "p95_ms": 12,
+      "max_ms": 12,
+      "sum_ms": 62
+    },
+    "top_20": [
+      "G-00011110864154",
+      "G-00021130139316",
+      "G-00036800318564",
+      "G-00078742263113",
+      "G-00085264800405",
+      "G-00713733262774",
+      "G-00782045100104",
+      "G-00811070040144",
+      "G-00852929002005",
+      "G-00039759156317",
+      "G-00072320111681",
+      "G-00024100104567",
+      "G-00028400685504",
+      "G-00036800364745",
+      "G-00041318251951",
+      "G-00041780023032",
+      "G-00072600003965",
+      "G-00074982350804",
+      "G-00078742081618",
+      "G-00082988010882"
+    ]
+  },
+  "hot_sku": "G-00000001592122",
+  "mixed": {
+    "offered_seconds": 70,
+    "offered_updates_per_second": 10,
+    "logical_updates_acked": 700,
+    "logical_updates_acked_inside": 700,
+    "readers": 1,
+    "writers": 1,
+    "read_straddled_end": 1,
+    "read_inside_window": {
+      "n": 14102,
+      "p50_ms": 2.973,
+      "p95_ms": 14.308,
+      "max_ms": 93.588,
+      "sum_ms": 69985.722
+    },
+    "write_ack": {
+      "n": 700,
+      "p50_ms": 15.553,
+      "p95_ms": 29.766,
+      "max_ms": 112.414,
+      "sum_ms": 11950.648
+    },
+    "final_refresh_ms": 3.175,
+    "final_full_search_and_branch_check": true,
+    "quiescent_after_mixed": {
+      "wall": {
+        "n": 8,
+        "p50_ms": 4.236,
+        "p95_ms": 7.504,
+        "max_ms": 7.504,
+        "sum_ms": 36.995
+      },
+      "server_took": {
+        "n": 8,
+        "p50_ms": 1.0,
+        "p95_ms": 3,
+        "max_ms": 3,
+        "sum_ms": 12
+      },
+      "top_20": [
+        "G-00011110864154",
+        "G-00021130139316",
+        "G-00036800318564",
+        "G-00078742263113",
+        "G-00085264800405",
+        "G-00713733262774",
+        "G-00782045100104",
+        "G-00811070040144",
+        "G-00852929002005",
+        "G-00039759156317",
+        "G-00072320111681",
+        "G-00024100104567",
+        "G-00028400685504",
+        "G-00036800364745",
+        "G-00041318251951",
+        "G-00041780023032",
+        "G-00072600003965",
+        "G-00074982350804",
+        "G-00078742081618",
+        "G-00082988010882"
+      ]
+    }
+  }
+}
