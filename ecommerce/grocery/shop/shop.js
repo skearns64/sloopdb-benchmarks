@@ -622,6 +622,7 @@ async function initialize() {
   try {
     meta = await api("meta");
     searchMode.hidden = !meta.search_modes?.includes("vector");
+    if (meta.embedding_model) searchMode.title = meta.embedding_model.model;
     const engine = $("#shop-engine");
     engine.hidden = meta.backend !== "SloopDB";
     if (!engine.hidden) engine.title = `SloopDB ${meta.engine_version}`;

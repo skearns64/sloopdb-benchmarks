@@ -27,7 +27,7 @@ from catalog_fields import (
 )
 from grocery import choose_basket
 from query_inspector import record
-from storefront_vectors import DIMENSION, VECTOR_FIELD, VECTOR_WINDOW
+from storefront_vectors import DIMENSION, MODEL_SPEC, VECTOR_FIELD, VECTOR_WINDOW
 
 ATTRS = {
     **dict.fromkeys(
@@ -355,9 +355,9 @@ class Storefront:
         self.engine = engine
         self.config = engine.by_id("_settings")
         self.encoder = encoder
-        vector_settings = self.config.get("vectors")
-        if encoder is not None and (
-            not vector_settings or encoder.hashes != vector_settings["files"]
+        vector_settings = self.config.get("vectors", {})
+        if encoder is not None and any(
+            vector_settings.get(key) != value for key, value in MODEL_SPEC.items()
         ):
             raise ValueError("The query model does not match the catalog vectors")
         self.meta_data = self.config["meta"]
@@ -373,6 +373,7 @@ class Storefront:
             "backend": "SloopDB",
             "engine_version": self.version,
             "search_modes": ["keyword", "vector"] if self.encoder else ["keyword"],
+            **({"embedding_model": MODEL_SPEC} if self.encoder else {}),
         }
 
     def store(self, params):

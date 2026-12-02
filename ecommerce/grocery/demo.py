@@ -3,7 +3,6 @@
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from threading import RLock
 from urllib.parse import parse_qs, urlsplit
 
@@ -22,8 +21,10 @@ STATIC_TYPES = {
 }
 
 
-def serve(port, engine, model=None):
-    catalog = Storefront(engine, Encoder(model, threads=2) if model else None)
+def serve(port, engine, embedding_endpoint=None):
+    catalog = Storefront(
+        engine, Encoder(embedding_endpoint) if embedding_endpoint else None
+    )
     lock = RLock()
     routes = {
         "/api/shop/meta": lambda _: catalog.meta(),
@@ -148,9 +149,8 @@ if __name__ == "__main__":
         "--namespace", required=True, help="namespace initialized by load_storefront.py"
     )
     parser.add_argument(
-        "--vector-model",
-        type=Path,
-        help="local model directory used to embed the catalog",
+        "--embedding-endpoint",
+        help="base URL of the Nemotron embedding service used for the catalog",
     )
     args = parser.parse_args()
-    serve(args.port, Sloop(args.engine, args.namespace), args.vector_model)
+    serve(args.port, Sloop(args.engine, args.namespace), args.embedding_endpoint)
