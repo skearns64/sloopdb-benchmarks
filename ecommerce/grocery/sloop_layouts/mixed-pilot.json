@@ -1,0 +1,322 @@
+{
+  "health": {
+    "status": "ok",
+    "revision": "3294fab9cda61ff9564cf446fae6acdd68dbac42",
+    "version": "0.2.48"
+  },
+  "prefix": "market-layout-ad0fee5b3eed",
+  "route": "by-name",
+  "seed": 42,
+  "fixture": {
+    "stores": {
+      "rows": 3,
+      "sha256": "a9a42bc404d2c2550df94b507cdfc9e276ffe0d21b660557afaeddc9abb7b777"
+    },
+    "families": {
+      "rows": 30,
+      "sha256": "a1c7ca9be22cfec8d1da1f1087becf787665a8526c0969d70909c9eba2b350a3"
+    },
+    "skus": {
+      "rows": 55,
+      "sha256": "ef3d778ef45c8ae79a06f6036d77a96c392acf54f6504335c53f86e04fdc57be"
+    },
+    "offers": {
+      "rows": 56,
+      "sha256": "09bde0d7628ab33289e79b08891dd89e44e44c89f2c0bf84bc5cdf07aec02f58"
+    },
+    "inventory": {
+      "rows": 156,
+      "sha256": "bcfeb5f0e203836f08ac5c67177f9b54694fb86538f02ae8accb16e49b2d9b26"
+    },
+    "reviews": {
+      "rows": 30,
+      "sha256": "2a50e062044a61d64542e3e21cddff24586810bb37ba67f699ff94a1b168e43f"
+    },
+    "queries": {
+      "rows": 30,
+      "sha256": "0d65a671c172f92415f8f07938dddea5da0de3e766aae1009f345d0477f77683"
+    },
+    "slots": {
+      "rows": 3,
+      "sha256": "767af7a6adb2a1a8ee8466da3e6f6b3913aab635834f10a527be6bed10ec3d9b"
+    },
+    "events": {
+      "rows": 5,
+      "sha256": "7cf749be74074fc115d8d1071e12de4bde6cc546e15f108fffb7da5862444960"
+    }
+  },
+  "client_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "layouts": {
+    "normalized": {
+      "load_ms": 177.878,
+      "stats_after_load": {
+        "family": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 30
+        },
+        "sku": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 55
+        },
+        "state": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 156
+        }
+      },
+      "documents_by_namespace": {
+        "family": 30,
+        "sku": 55,
+        "state": 156
+      },
+      "mixed": {
+        "measurements": {
+          "search_plus_department_facet": {
+            "n": 82,
+            "median_ms": 3.44,
+            "sum_ms": 323.195,
+            "p95_ms": 5.347,
+            "http_calls": [
+              3
+            ],
+            "median_request_body_bytes": 656.0,
+            "median_response_body_bytes": 3819.0
+          },
+          "price_durable_ack": {
+            "n": 41,
+            "median_ms": 7.985,
+            "sum_ms": 322.896,
+            "p95_ms": 8.081,
+            "http_calls": [
+              1
+            ],
+            "median_request_body_bytes": 81,
+            "median_response_body_bytes": 248
+          }
+        },
+        "writes_attempted": 41,
+        "writes_acknowledged": 41,
+        "writes_per_second": 126.93,
+        "overlapping_searches": 82,
+        "prices_seen_at_elm_cents": {
+          "543": 40,
+          "580": 42
+        },
+        "final_prices_cents": {
+          "elm": 580,
+          "lake": 580,
+          "hill": 580
+        },
+        "physical_documents_per_write": 1,
+        "failures": {
+          "reader": [],
+          "writer": [],
+          "final_check": []
+        }
+      }
+    },
+    "sku": {
+      "load_ms": 119.505,
+      "stats_after_load": {
+        "sku": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 55
+        },
+        "state": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 156
+        }
+      },
+      "documents_by_namespace": {
+        "sku": 55,
+        "state": 156
+      },
+      "mixed": {
+        "measurements": {
+          "search_plus_department_facet": {
+            "n": 98,
+            "median_ms": 2.589,
+            "sum_ms": 326.569,
+            "p95_ms": 5.699,
+            "http_calls": [
+              2
+            ],
+            "median_request_body_bytes": 499.0,
+            "median_response_body_bytes": 4045.5
+          },
+          "price_durable_ack": {
+            "n": 41,
+            "median_ms": 8.015,
+            "sum_ms": 326.846,
+            "p95_ms": 8.203,
+            "http_calls": [
+              1
+            ],
+            "median_request_body_bytes": 81,
+            "median_response_body_bytes": 248
+          }
+        },
+        "writes_attempted": 41,
+        "writes_acknowledged": 41,
+        "writes_per_second": 125.4,
+        "overlapping_searches": 98,
+        "prices_seen_at_elm_cents": {
+          "543": 50,
+          "580": 48
+        },
+        "final_prices_cents": {
+          "elm": 580,
+          "lake": 580,
+          "hill": 580
+        },
+        "physical_documents_per_write": 1,
+        "failures": {
+          "reader": [],
+          "writer": [],
+          "final_check": []
+        }
+      }
+    },
+    "listing": {
+      "load_ms": 65.973,
+      "stats_after_load": {
+        "listing": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 156
+        }
+      },
+      "documents_by_namespace": {
+        "listing": 156
+      },
+      "mixed": {
+        "measurements": {
+          "search_plus_department_facet": {
+            "n": 96,
+            "median_ms": 2.652,
+            "sum_ms": 330.643,
+            "p95_ms": 5.495,
+            "http_calls": [
+              1
+            ],
+            "median_request_body_bytes": 424.0,
+            "median_response_body_bytes": 3168.0
+          },
+          "price_durable_ack": {
+            "n": 41,
+            "median_ms": 7.971,
+            "sum_ms": 330.35,
+            "p95_ms": 11.785,
+            "http_calls": [
+              1
+            ],
+            "median_request_body_bytes": 174,
+            "median_response_body_bytes": 250
+          }
+        },
+        "writes_attempted": 41,
+        "writes_acknowledged": 41,
+        "writes_per_second": 124.07,
+        "overlapping_searches": 96,
+        "prices_seen_at_elm_cents": {
+          "543": 47,
+          "580": 49
+        },
+        "final_prices_cents": {
+          "elm": 580,
+          "lake": 580,
+          "hill": 580
+        },
+        "physical_documents_per_write": 3,
+        "failures": {
+          "reader": [],
+          "writer": [],
+          "final_check": []
+        }
+      }
+    }
+  },
+  "baseline_matches": {
+    "elm": 8,
+    "lake": 8,
+    "hill": 8
+  },
+  "baseline_department_facets": {
+    "elm": {
+      "Bakery": 8
+    },
+    "lake": {
+      "Bakery": 8
+    },
+    "hill": {
+      "Bakery": 8
+    }
+  },
+  "workload": {
+    "mode": "mixed",
+    "reader_clients": 1,
+    "writer_clients": 1,
+    "writes_per_layout": 41,
+    "branch": "elm",
+    "query": "tortillas",
+    "updated_sku": "t01-2"
+  }
+}

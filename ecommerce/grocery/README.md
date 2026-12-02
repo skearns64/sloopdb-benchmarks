@@ -1,12 +1,12 @@
-# Market Street Grocery
+# Daybreak Market grocery search
 
-A shopper wants gluten-free tacos for four, a grocery subtotal under $11 and pickup by 6 pm. Elm Street has one sellable package of the promoted white corn tortillas. Reserve it and the basket switches to yellow corn tortillas. A cheaper flour tortilla and a blue corn tortilla with an unknown gluten label are on the same shelf. Neither qualifies. Switch to Lake Avenue to see the original offer at another store.
+Daybreak Market is a fictional grocery chain with a working [shopper storefront](shop/) and a live operations demo. Search by name or barcode, follow an aisle, combine store-aware filters, or open a product to inspect its ingredients, nutrition and alternatives. Switching stores changes the assortment, prices and basket. A sponsored product can appear at its regular price.
 
 The [retailer's source data model](model/README.md) defines the larger dataset, including supplier feeds, retail media, offers, loyalty, fulfillment and POS. The [generation plan](model/generation.md) sizes and sequences a common raw release for future storefront and database experiments.
 
 The [120,000-product source release and writing comparison](generation/README.md) include reproducible USDA extraction, source validation, and GPU/hosted pilot results.
 
-## Run the pilot
+## Run the storefront
 
 From this directory, with Python 3.10 or later:
 
@@ -16,9 +16,26 @@ python3 check.py snapshot
 python3 demo.py snapshot
 ```
 
-Open **http://127.0.0.1:8097**. The default demo runs against an in-memory local reference. The snapshot is immutable. Restarting rewinds the shared demo timeline. Change the seed with `--seed N` and a new output directory to vary non-scenario assortment and stock.
+Open [Daybreak Market](http://127.0.0.1:8097/) or the [operations console](http://127.0.0.1:8097/ops). The three-store pilot works offline with Python and SQLite FTS5. In the console, reserve the last promoted package of white corn tortillas at Elm Street. The gluten-free taco basket switches to yellow corn tortillas, while Lake Avenue keeps its original offer. Restart rewinds the shared demo clock. The source snapshot is immutable.
 
-For the SloopDB-backed storefront, start the engine with a writable data root, then run the following commands with separate unused namespace names. The demo and check create their own namespaces. Set `SEARCHLOOP_API_KEY` when the server requires authentication. The namespace remains on that server after the session ends.
+### Run with 120,000 branded products
+
+Prepare the [USDA release, optional local-GPU descriptions and weekly commercial feed](generation/README.md) and [optional exact-barcode photographs](generation/packshots.md). Point each flag at the corresponding local output. The cache is rebuilt when its input fingerprint changes.
+
+```sh
+python3 demo.py snapshot \
+  --catalog-release data/branded-120k \
+  --catalog-cache data/market.sqlite \
+  --commercial data/weekly-commercial \
+  --descriptions data/gemma-120k/descriptions.jsonl \
+  --packshots data/daybreak-packshots.jsonl
+```
+
+The release supplies product identities and label facts. Store listings, prices, stock, deals and campaigns are simulated. A partial editorial file can be used while the GPU workers finish the release. Products without selected front photos use a labeled aisle illustration. [Storefront artwork](shop/assets/README.md)
+
+### Compare SloopDB projections
+
+The [three runnable layouts and measured pilot results](sloop_layouts/README.md) compare a normalized catalog, a SKU projection and one document per store listing under the same queries, facets and updates. The full-release storefront uses SQLite FTS5 for search. On the small snapshot, start SloopDB with a writable data root and supply a fresh namespace to use engine ranking and the live operations adapter. Set `SEARCHLOOP_API_KEY` if required. Each command creates a namespace.
 
 ```sh
 python3 check.py snapshot --engine http://127.0.0.1:8080 --namespace grocery-check-01
@@ -40,7 +57,7 @@ H-E-B reported 460 stores in Texas and Mexico, and describes both curbside and h
 | Search queries | 30 synthetic examples | 1,000 independently judged queries plus session-based workload |
 | Pickup slots | 1 per store | 134,400 over a rolling week at 48 slots per store-day |
 
-The right column is a design target. The pilot is intentionally concentrated on one basket and its plausible substitutes. All shopper-facing products, prices, dietary labels, reviews and stock in the demo are fictional.
+The right column is a design target. The pilot is intentionally concentrated on one basket and its plausible substitutes. The small pilot uses fictional products, labels, prices, stock and reviews. The optional 120,000-product release adds real USDA identities and label records.
 
 | Table | Grain and meaning |
 |---|---|
