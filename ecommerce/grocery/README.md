@@ -41,26 +41,34 @@ Open **Query inspector** in the storefront footer or the operations console. Ope
 
 ### Enable semantic search
 
-Semantic mode uses 384-dimensional BGE embeddings and exact cosine ranking in SloopDB. The search applies the selected store and filters before ranking, and returns up to 120 candidates. Each facet counts the vector candidates with that facet's own selection lifted. Price and name sorting reorder those candidates. Barcode and SKU lookups stay exact.
+Semantic mode uses 2,048-dimensional NVIDIA Nemotron 3.5 Embed 1B BF16 embeddings and exact cosine ranking in SloopDB. The search applies the selected store and filters before ranking, and returns up to 120 candidates. Each facet counts the vector candidates with that facet's own selection lifted. Price and name sorting reorder those candidates. Barcode and SKU lookups stay exact.
 
-Use Python 3.12 and the pinned [quantized BGE ONNX release](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55).
+Serve the [pinned BF16 checkpoint](https://huggingface.co/nvidia/Nemotron-3.5-Embed-1B-BF16/tree/e24ca1e346bcc53572bd7bdc02b3e8ebf66c197c) on the GPU with vLLM 0.32.0. Both the corpus builder and the storefront use NVIDIA's `/v2/embed` protocol with the model's document and query roles. The server uses a 256-token context and truncates longer inputs at the end. [NVIDIA model card](https://huggingface.co/nvidia/Nemotron-3.5-Embed-1B-BF16#vllm-usage)
+
+```sh
+model=nvidia/Nemotron-3.5-Embed-1B-BF16
+revision=e24ca1e346bcc53572bd7bdc02b3e8ebf66c197c
+vllm serve "$model" --revision "$revision" --served-model-name "$model@$revision" \
+  --runner pooling --dtype bfloat16 --max-model-len 256 \
+  --limit-mm-per-prompt '{"image":0}' --chat-template-content-format openai \
+  --host 127.0.0.1 --port 8143
+```
+
+If the GPU is on another machine, forward its embedding port to localhost. Run the corpus builder, loader, and demo from the storefront host using Python 3.12.
 
 ```sh
 python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-vector.txt
-mkdir -p data/bge
-model_url=https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/resolve/aa8f8b060edb00e03bfdd08813a2949946c8ba55
-for asset in model_optimized.onnx tokenizer.json; do
-  curl -fL "$model_url/$asset" -o "data/bge/$asset"
-done
-python embed_storefront.py snapshot --model-dir data/bge --output data/daybreak-vectors
+python embed_storefront.py snapshot --embedding-endpoint http://127.0.0.1:8143 \
+  --output data/daybreak-nemotron-vectors
 python load_storefront.py snapshot --engine http://127.0.0.1:8080 \
-  --namespace daybreak-vector --vectors data/daybreak-vectors
-python demo.py --engine http://127.0.0.1:8080 --namespace daybreak-vector --vector-model data/bge
+  --namespace daybreak-nemotron --vectors data/daybreak-nemotron-vectors
+python demo.py --engine http://127.0.0.1:8080 --namespace daybreak-nemotron \
+  --embedding-endpoint http://127.0.0.1:8143
 ```
 
-For the branded release, pass the same `--catalog-release` and `--descriptions` arguments to both the embedding and loading commands. The generator embeds each SKU once from its title, department, category and searchable description. The loader attaches the resulting vector to each store listing and verifies SKU coverage. Regenerate the artifact after changing the embedded product text. The storefront verifies the query model against the catalog's model fingerprints at startup.
+For the branded release, pass the same `--catalog-release` and `--descriptions` arguments to both the embedding and loading commands. The generator embeds each SKU once from its title, department, category and searchable description. The loader attaches the resulting vector to each store listing and verifies SKU coverage. Regenerate the artifact after changing the embedded product text. The storefront verifies the served model revision and the namespace's model metadata at startup.
 
 ### Compare SloopDB projections
 
