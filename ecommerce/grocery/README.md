@@ -18,22 +18,24 @@ python3 demo.py snapshot
 
 Open [Daybreak Market](http://127.0.0.1:8097/) or the [operations console](http://127.0.0.1:8097/ops). The three-store pilot works offline with Python and SQLite FTS5. In the console, reserve the last promoted package of white corn tortillas at Elm Street. The gluten-free taco basket switches to yellow corn tortillas, while Lake Avenue keeps its original offer. Restart rewinds the shared demo clock. The source snapshot is immutable.
 
-### Run with 120,000 branded products
+### Run with 175,000 branded products
 
 Prepare the [USDA release, optional local-GPU descriptions and weekly commercial feed](generation/README.md) and [optional exact-barcode photographs](generation/packshots.md). Point each flag at the corresponding local output. The cache is rebuilt when its input fingerprint changes.
 
 ```sh
 python3 demo.py snapshot \
-  --catalog-release data/branded-120k \
+  --catalog-release data/branded-175k-20250424 \
   --catalog-cache data/market.sqlite \
   --commercial data/weekly-commercial \
-  --descriptions data/gemma-120k/descriptions.jsonl \
+  --descriptions data/gemma-175k-20250424/descriptions.jsonl \
   --packshots data/daybreak-packshots.jsonl
 ```
 
 The release supplies product identities and label facts. Store listings, prices, stock, deals and campaigns are simulated. A partial editorial file can be used while the GPU workers finish the release. Products without selected front photos use a labeled aisle illustration. [Storefront artwork](shop/assets/README.md)
 
 ### Compare SloopDB projections
+
+The [175,000-product benchmark](benchmark-175k.md) tests all three SloopDB projections and OpenSearch with the same indexed title and Gemma description text.
 
 The [SloopDB comparison](sloop_layouts/README.md) projects the same retailer data into a normalized catalog, a SKU catalog with local state, and one document per store listing. Use the [three-store fixture runner](sloop_layouts/compare.py) for family edits, stockouts and price overrides. The [USDA release runner](sloop_layouts/scale.py) measures ranked search with exact store-filtered facets while stock and prices change across a six-store assortment.
 

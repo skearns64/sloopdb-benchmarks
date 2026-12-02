@@ -12,13 +12,13 @@ from concurrent.futures import ThreadPoolExecutor
 from itertools import islice
 from pathlib import Path
 from threading import Barrier, Event
-from time import perf_counter
+from time import perf_counter, sleep
 from uuid import uuid4
 
 from compare import Http, document, eq, sample, summary
 
 STORES = 6
-SHARDS = 64
+SHARDS = 128
 PAGE = 200
 KEYS = 96
 TOP = 20
@@ -40,7 +40,7 @@ def checksum(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def derive(master, label):
+def derive(master, label, description="", shards=SHARDS):
     sku = master["retailer_item"]
     value = int.from_bytes(hashlib.sha256(f"42:{sku}".encode()).digest()[:8], "big")
     home = value % STORES
@@ -54,14 +54,54 @@ def derive(master, label):
         "fdc_id": master["source_fdc_id"],
         "title": master["display_name"],
         "department": label["branded_food_category"] or "Unclassified",
-        "shard": (value // 60) % SHARDS,
+        "shard": (value // 60) % shards,
     }
     price = 129 + (value // 3840) % 1472
     stock = {str(store): (value // 5652480 + store * 17) % 71 for store in stores}
-    return catalog, " ".join(TOKEN.findall(catalog["title"].lower())), price, stock
+    text = f"{catalog['title']} {description}"
+    return catalog, " ".join(TOKEN.findall(text.lower())), price, stock
 
 
-def source(root, count):
+def editorial_manifest(source, descriptions):
+    if descriptions is None:
+        return None
+    manifest = json.loads((descriptions / "manifest.json").read_text())
+    if manifest["source_manifest_sha256"] != checksum(source / "manifest.json"):
+        raise ValueError("Editorial release belongs to a different catalog")
+    path = descriptions / manifest["description_file"]
+    if checksum(path) != manifest["sha256"]:
+        raise ValueError(f"Editorial checksum mismatch: {path}")
+    return manifest
+
+
+def editorial_rows(root, manifest, masters):
+    if root is None:
+        return {}
+    expected = {
+        row["source_fdc_id"]: (row["retailer_item"], row["gtin14"]) for row in masters
+    }
+    found = {}
+    with (root / manifest["description_file"]).open(encoding="utf-8") as stream:
+        for line in stream:
+            row = json.loads(line)
+            fdc_id = row["fdc_id"]
+            if fdc_id not in expected:
+                continue
+            if (
+                fdc_id in found
+                or expected[fdc_id] != (row["retailer_item"], row["gtin14"])
+                or not row["description"].strip()
+            ):
+                raise ValueError(
+                    f"Invalid editorial identity or description for {fdc_id}"
+                )
+            found[fdc_id] = row["description"]
+    if found.keys() != expected.keys():
+        raise ValueError("Editorial release does not cover the selected catalog")
+    return found
+
+
+def source(root, count, descriptions=None, editorial=None):
     manifest = json.loads((root / "manifest.json").read_text())
     paths = (root / "retail_item_master.csv", root / "supplier_labels.jsonl")
     for path in paths:
@@ -81,7 +121,18 @@ def source(root, count):
                 labels[row["fdc_id"]] = row
     if len(ids) != count or ids != labels.keys():
         raise ValueError("USDA master/label identity mismatch")
-    records = [derive(row, labels[row["source_fdc_id"]]) for row in masters]
+    copy = editorial_rows(descriptions, editorial, masters)
+    # Preserve the shard field on the original title-only 120k evidence.
+    shards = 64 if count <= 120000 and editorial is None else SHARDS
+    records = [
+        derive(
+            row,
+            labels[row["source_fdc_id"]],
+            copy.get(row["source_fdc_id"], ""),
+            shards,
+        )
+        for row in masters
+    ]
     if len({row[0]["family"] for row in records}) != count:
         raise ValueError(
             "This release path requires a 1:1 family mapping. Define family-level text and variant expansion for a many-SKU family release."
@@ -354,11 +405,49 @@ def check_deadline(deadline):
         )
 
 
+def optimize(api, names, deadline):
+    started = perf_counter()
+    for name in names:
+        api.call(name, ":optimize", {"target_segments": 1})
+    pending, ready = set(names), {}
+    while pending:
+        check_deadline(deadline)
+        for name in sorted(pending):
+            stats = api.call(name, ":stats", method="GET")
+            if (
+                stats["live_segment_count"] == 1
+                and stats["indexed_seq"] == stats["committed_seq"]
+                and stats["readiness"]["index_ready"]
+                and stats["readiness"]["optimized"]
+            ):
+                pending.remove(name)
+                ready[name] = {
+                    key: stats[key]
+                    for key in (
+                        "live_segment_count",
+                        "indexed_seq",
+                        "committed_seq",
+                        "readiness",
+                    )
+                }
+        if pending:
+            sleep(0.5)
+    return round(perf_counter() - started, 3), ready
+
+
 def run(args, report):
     deadline = perf_counter() + args.deadline_seconds
-    manifest, records, family_policy = source(args.release, args.skus)
+    editorial = editorial_manifest(args.release, args.descriptions)
+    manifest, records, family_policy = source(
+        args.release, args.skus, args.descriptions, editorial
+    )
     report.update(
-        {"release": manifest, "family_policy": family_policy, "skus": len(records)}
+        {
+            "release": manifest,
+            "editorial": editorial,
+            "family_policy": family_policy,
+            "skus": len(records),
+        }
     )
     assortments = Counter(store for _, _, _, stock in records for store in stock)
     report["assortment_rows_by_store"] = dict(sorted(assortments.items()))
@@ -420,11 +509,18 @@ def run(args, report):
                 )
             }
         evidence["load_seconds"] = round(perf_counter() - start, 3)
+        if args.optimize:
+            seconds, ready = optimize(api, names, min(deadline, perf_counter() + 120))
+            evidence["optimize_seconds"] = seconds
+            evidence["stats_before_search"] = ready
         verify(
             *search(api, kind, args.store, args.term, args.category, verify_all=True),
             expected,
             full=True,
         )
+        for _ in range(args.warmups):
+            check_deadline(deadline)
+            verify(*search(api, kind, args.store, args.term, args.category), expected)
         results = {}
         for _ in range(args.reads):
             check_deadline(deadline)
@@ -441,9 +537,10 @@ def run(args, report):
             )
             verify(*output, expected)
         evidence["steady"] = summary(results)
-        evidence["mixed"] = mixed(args, prefix, kind, expected, hot, deadline)
+        if args.updates:
+            evidence["mixed"] = mixed(args, prefix, kind, expected, hot, deadline)
         print(
-            f"{kind}: steady and mixed correctness checks passed",
+            f"{kind}: query correctness checks passed",
             file=sys.stderr,
             flush=True,
         )
@@ -456,6 +553,15 @@ def main():
     parser.add_argument("--route", choices=("direct", "by-name"), default="direct")
     parser.add_argument("--skus", type=int, default=120000)
     parser.add_argument("--batch", type=int, default=500)
+    parser.add_argument(
+        "--descriptions", type=Path, help="verified editorial release directory"
+    )
+    parser.add_argument(
+        "--optimize",
+        action="store_true",
+        help="require one optimized segment per namespace before timing",
+    )
+    parser.add_argument("--warmups", type=int, default=0)
     parser.add_argument("--store", choices=tuple(map(str, range(STORES))), default="0")
     parser.add_argument("--term", default="cheese")
     parser.add_argument("--category", help="optional exact USDA category filter")
@@ -464,16 +570,19 @@ def main():
     parser.add_argument("--deadline-seconds", type=int, default=600)
     args = parser.parse_args()
     if not (
-        1 <= args.skus <= 120000
+        args.skus >= 1
         and 1 <= args.batch <= 1000
         and args.reads > 0
-        and args.updates > 0
+        and args.updates >= 0
+        and args.warmups >= 0
         and args.deadline_seconds > 0
         and TOKEN.fullmatch(args.term)
     ):
         parser.error("invalid corpus size, batch, timing counts, deadline or token")
     report = {
         "prefix": "market-scale-" + uuid4().hex[:10],
+        "command": [Path(sys.argv[0]).name, *sys.argv[1:]],
+        "warmup_reads": args.warmups,
         "route": args.route,
         "client_platform": platform.platform(),
         "term": args.term,

@@ -1,0 +1,635 @@
+{
+  "run": {
+    "benchmark_worktree_base": "2280645576e6e7e55f338b96503d48715f238f9e",
+    "server_identity": {
+      "version": "0.2.50",
+      "revision": "83545321c54497037bb20112386a176afa667274",
+      "features": [
+        "agentic-retrieval",
+        "arrow-ingest",
+        "encryption-at-rest",
+        "flight",
+        "inference",
+        "jemalloc",
+        "oidc",
+        "tls",
+        "wakeann"
+      ],
+      "formats": [
+        "manifest-log-state-v7",
+        "manifest-log-v1",
+        "namespace-create-v1",
+        "namespace-ref-v5",
+        "namespace-lifecycle-pending-v1",
+        "object-state-identity-v2",
+        "observed_time_range_v1",
+        "parquet-alp-rd-v1",
+        "parquet-fsst-v1",
+        "segment-artifacts-v2",
+        "text-bm25-impacts-v1",
+        "wal-append-lock-v1",
+        "wal-compact-ipc-v1"
+      ]
+    },
+    "binary_sha256": "f6dfa34f5359e0a5c467d7ef8ab6e54459c9dbb5180c4fe5704c9598ecd1440c",
+    "cpu": "Apple M5 Max",
+    "cores": 18,
+    "physical_ram": 68719476736,
+    "macos": "27.2.1",
+    "arch": "arm64",
+    "client": "3.15.2 (main, Oct 25 2026, 16:57:51) [Clang 21.0.0 (clang-2100.3.34.2)]",
+    "workload_warmup_reads_per_engine": 3,
+    "steady_samples": 8,
+    "mixed_seconds": 70,
+    "writer_updates_per_second": 10,
+    "phases": {
+      "sloop-steady": {
+        "command": [
+          "sloop_layouts/scale.py",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/branded-175k-20250424",
+          "--descriptions",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/gemma-175k-20250424",
+          "--engine",
+          "http://127.0.0.1:41853",
+          "--skus",
+          "175000",
+          "--route",
+          "direct",
+          "--optimize",
+          "--warmups",
+          "3",
+          "--reads",
+          "8",
+          "--updates",
+          "0",
+          "--deadline-seconds",
+          "720"
+        ],
+        "load_average_before": [
+          19.4609375,
+          26.51416015625,
+          21.54638671875
+        ],
+        "seconds": 59.562,
+        "load_average_after": [
+          12.4833984375,
+          23.50537109375,
+          20.77587890625
+        ],
+        "status": 0
+      },
+      "sloop-sustained": {
+        "command": [
+          "sloop_layouts/sustained.py",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/branded-175k-20250424",
+          "--descriptions",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/gemma-175k-20250424",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/benchmark-175k-20261202/sloop-steady.json",
+          "--engine",
+          "http://127.0.0.1:41853",
+          "--seconds",
+          "70",
+          "--rate",
+          "10"
+        ],
+        "load_average_before": [
+          12.4833984375,
+          23.50537109375,
+          20.77587890625
+        ],
+        "seconds": 217.965,
+        "load_average_after": [
+          7.91552734375,
+          15.8740234375,
+          18.0927734375
+        ],
+        "status": 0
+      },
+      "opensearch": {
+        "command": [
+          "opensearch/bench.py",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/branded-175k-20250424",
+          "--descriptions",
+          "/Users/steve/code/sloopdb-benchmarks-data/grocery/gemma-175k-20250424",
+          "--engine",
+          "http://127.0.0.1:19402",
+          "--skus",
+          "175000",
+          "--warmups",
+          "3",
+          "--reads",
+          "8",
+          "--seconds",
+          "70",
+          "--rate",
+          "10"
+        ],
+        "load_average_before": [
+          6.81396484375,
+          15.2421875,
+          17.828125
+        ],
+        "seconds": 81.822,
+        "load_average_after": [
+          5.64990234375,
+          12.642578125,
+          16.57470703125
+        ],
+        "status": 0
+      }
+    },
+    "cross_engine_source_verified": true
+  },
+  "source": {
+    "generator_version": 1,
+    "source_archive": "grocery-fdc-branded-20250424.zip",
+    "source_sha256": "a870f303ac28d837d516c6f3a7a98dce19b52279ca45ca6143c0c2e01bf51de1",
+    "as_of": "2025-04-24",
+    "seed": 42,
+    "eligible_gtins": 426626,
+    "files": {
+      "supplier_labels.jsonl": {
+        "rows": 175000,
+        "sha256": "73453537c107bbaf9c09242576136a3f2a81942714975d85791f5540624eb973",
+        "bytes": 158230848
+      },
+      "retail_item_master.csv": {
+        "rows": 175000,
+        "sha256": "7a9858981708bcc4d3b5041a8cc7e8341882728118284260bb41553bc9c10c36",
+        "bytes": 16824175
+      },
+      "nutrient.csv": {
+        "rows": 477,
+        "sha256": "a899378b7dd100f626d66921eb6c66485c00d5b52933d4a0f71d2e4419cc32d2",
+        "bytes": 17540
+      },
+      "food_nutrient.csv": {
+        "rows": 2399697,
+        "sha256": "235737fbc85e310eec65499c59b825a64285108f2081145b9ddfc241baaf835d",
+        "bytes": 88383565
+      }
+    }
+  },
+  "editorial": {
+    "source_manifest_sha256": "5c03e3060129c6300e7da2c874fb2a77352fe1076b8d116590a36fc8a245e923",
+    "rows": 175000,
+    "checkpoint_sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+    "writer_sha256": "9261ca23d1115313930faf81f2fbb68a924e57def245cd97091d1452391e19e1",
+    "description_file": "descriptions.jsonl",
+    "sha256": "c52bafb443641922e8d9e0595cfa51661649c97768b5c78725435d4e3dae21e9",
+    "review": "automatically validated synthetic editorial copy"
+  },
+  "workload": {
+    "skus": 175000,
+    "store": "0",
+    "term": "cheese",
+    "expected_matches": 4643,
+    "category_counts": {
+      "Cakes, Cupcakes, Snack Cakes": 98,
+      "Cheese": 1774,
+      "Chips, Pretzels & Snacks": 156,
+      "Dips & Salsa": 51,
+      "Frozen Prepared Sides": 21,
+      "Biscuits/Cookies (Shelf Stable)": 5,
+      "Pies/Pastries/Pizzas/Quiches - Savoury (Frozen)": 2,
+      "Pasta Dinners": 110,
+      "Rice": 5,
+      "Lunch Snacks & Combinations": 60,
+      "Pepperoni, Salami & Cold Cuts": 23,
+      "Cookies & Biscuits": 16,
+      "Pickles, Olives, Peppers & Relishes": 78,
+      "Pasta by Shape & Type": 105,
+      "Frozen Bacon, Sausages & Ribs": 7,
+      "Salad Dressing & Mayonnaise": 83,
+      "Pizza": 267,
+      "Prepared Pasta & Pizza Sauces": 72,
+      "Pre-Packaged Fruit & Vegetables": 32,
+      "Croissants, Sweet Rolls, Muffins & Other Pastries": 14,
+      "Other Soups": 12,
+      "Popcorn, Peanuts, Seeds & Related Snacks": 79,
+      "Frozen Appetizers & Hors D'oeuvres": 173,
+      "Frozen Bread & Dough": 32,
+      "Flavored Snack Crackers": 58,
+      "Canned Meat": 1,
+      "Other Deli": 133,
+      "Frozen Patties and Burgers": 15,
+      "Frozen Dinners & Entrees": 196,
+      "Crackers & Biscotti": 54,
+      "Cakes - Sweet (Frozen)": 2,
+      "Vegetable Based Products / Meals - Not Ready to Eat (Frozen)": 1,
+      "Chips/Crisps/Snack Mixes - Natural/Extruded (Shelf Stable)": 1,
+      "Prepared Soups": 6,
+      "Dough Based Products / Meals": 22,
+      "Dough Based Products / Meals - Not Ready to Eat - Savoury (Shelf Stable)": 1,
+      "Biscuits/Cookies": 34,
+      "Savoury Bakery Products": 37,
+      "Cheese/Cheese Substitutes": 25,
+      "Tomatoes": 1,
+      "Ketchup, Mustard, BBQ & Cheese Sauce": 12,
+      "Other Snacks": 146,
+      "Sausages, Hotdogs & Brats": 48,
+      "Bread & Muffin Mixes": 11,
+      "Frozen Breakfast Sandwiches, Biscuits & Meals": 61,
+      "Other Frozen Desserts": 17,
+      "Pizza Mixes & Other Dry Dinners": 12,
+      "Seasoning Mixes, Salts, Marinades & Tenderizers": 21,
+      "Entrees, Sides & Small Meals": 15,
+      "Breads & Buns": 36,
+      "Deli Salads": 24,
+      "Vegetable & Cooking Oils": 3,
+      "Prepared Wraps and Burittos": 34,
+      "French Fries, Potatoes & Onion Rings": 7,
+      "Cake, Cookie & Cupcake Mixes": 8,
+      "Snacks": 27,
+      "Sauces/Spreads/Dips/Condiments": 14,
+      "Chili & Stew": 6,
+      "Frozen Vegetables": 16,
+      "Canned Soup": 8,
+      "Baking Decorations & Dessert Toppings": 6,
+      "Other Cooking Sauces": 2,
+      "Vegetable and Lentil Mixes": 11,
+      "Flavored Rice Dishes": 8,
+      "Bacon, Sausages & Ribs": 11,
+      "Prepared Subs & Sandwiches": 64,
+      "Ice Cream & Frozen Yogurt": 9,
+      "Butter & Spread": 6,
+      "Crusts & Dough": 4,
+      "Fish & Seafood": 3,
+      "Eggs & Egg Substitutes": 1,
+      "Breakfast Sandwiches, Biscuits & Meals": 18,
+      "Sushi": 4,
+      "Poultry, Chicken & Turkey": 4,
+      "Frozen Fish & Seafood": 7,
+      "All Noodles": 1,
+      "Chocolate": 1,
+      "Candy": 1,
+      "Cereal": 2,
+      "Cooked & Prepared": 2,
+      "Yogurt": 3,
+      "Canned & Bottled Beans": 2,
+      "Herbs & Spices": 1,
+      "Puddings & Custards": 1,
+      "Vegetable Based Products / Meals": 6,
+      "Milk/Milk Substitutes": 1,
+      "Pasta/Noodles": 3,
+      "Bread": 6,
+      "Sandwiches/Filled Rolls/Wraps": 25,
+      "Desserts/Dessert Sauces/Toppings": 1,
+      "Food/Beverage/Tobacco Variety Packs": 1,
+      "Other Grains & Seeds": 1,
+      "Frozen Poultry, Chicken & Turkey": 2,
+      "Oriental, Mexican & Ethnic Sauces": 1,
+      "Baking/Cooking Mixes/Supplies": 2,
+      "Mexican Dinner Mixes": 1,
+      "Cream": 1,
+      "Nut & Seed Butters": 1,
+      "Other Meats": 1,
+      "Honey": 1,
+      "Meat/Poultry/Other Animals  Prepared/Processed": 1,
+      "Ready-Made Combination Meals": 9,
+      "Meat/Poultry/Other Animals - Prepared/Processed": 13,
+      "Sweet Bakery Products": 3,
+      "Dairy/Egg Based Products / Meals": 1,
+      "Grain Based Products / Meals": 1,
+      "Vegetables - Prepared/Processed": 1
+    },
+    "assortment_rows_by_store": {
+      "0": 43575,
+      "1": 43679,
+      "2": 43688,
+      "3": 43932,
+      "4": 43762,
+      "5": 43745
+    },
+    "hot_sku": "G-00000001592122",
+    "family_policy": "one family per observed SKU; source has no declared family IDs"
+  },
+  "sloop_health": {
+    "status": "ok",
+    "revision": "83545321c54497037bb20112386a176afa667274",
+    "version": "0.2.50"
+  },
+  "opensearch_identity": {
+    "distribution": "opensearch",
+    "number": "3.10.1",
+    "build_type": "tar",
+    "build_hash": "8f41a7a09efd4fc25dfb52f8fa392a1bb930c260",
+    "build_date": "2026-11-24T19:11:23Z",
+    "build_snapshot": false,
+    "lucene_version": "10.6.0",
+    "minimum_wire_compatibility_version": "2.19.0",
+    "minimum_index_compatibility_version": "2.0.0"
+  },
+  "layouts": {
+    "normalized": {
+      "durably_loaded_documents": {
+        "family": 175000,
+        "sku": 175000,
+        "state": 262381
+      },
+      "load_seconds": 10.578,
+      "optimize_seconds_after_load": 0.513,
+      "stats_before_search": {
+        "family": {
+          "live_segment_count": 1,
+          "indexed_seq": 175000,
+          "committed_seq": 175000,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": true,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": 1796231338217510
+          }
+        },
+        "sku": {
+          "live_segment_count": 1,
+          "indexed_seq": 175000,
+          "committed_seq": 175000,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": true,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": 1796231341064348
+          }
+        },
+        "state": {
+          "live_segment_count": 1,
+          "indexed_seq": 262381,
+          "committed_seq": 262381,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": true,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": 1796231345054571
+          }
+        }
+      },
+      "steady": {
+        "n": 8,
+        "median_ms": 1163.377,
+        "sum_ms": 10788.705,
+        "p95_ms": 1790.155,
+        "http_calls": [
+          645
+        ],
+        "median_request_body_bytes": 587798.0,
+        "median_response_body_bytes": 11888985.0
+      },
+      "live_search": {
+        "n": 57,
+        "p50_ms": 1201.003,
+        "p95_ms": 1427.019,
+        "straddling_end": 1
+      },
+      "write_ack": {
+        "n": 700,
+        "median_ms": 12.927,
+        "sum_ms": 9807.42,
+        "p95_ms": 19.646,
+        "http_calls": [
+          2
+        ],
+        "median_request_body_bytes": 180.0,
+        "median_response_body_bytes": 524.0
+      },
+      "final_state_verified": true
+    },
+    "sku": {
+      "durably_loaded_documents": {
+        "sku": 175000,
+        "state": 262381
+      },
+      "load_seconds": 9.761,
+      "optimize_seconds_after_load": 0.506,
+      "stats_before_search": {
+        "sku": {
+          "live_segment_count": 1,
+          "indexed_seq": 175000,
+          "committed_seq": 175000,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": true,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": 1796231369394812
+          }
+        },
+        "state": {
+          "live_segment_count": 1,
+          "indexed_seq": 262381,
+          "committed_seq": 262381,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": true,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": 1796231374664877
+          }
+        }
+      },
+      "steady": {
+        "n": 8,
+        "median_ms": 859.787,
+        "sum_ms": 7003.068,
+        "p95_ms": 1020.331,
+        "http_calls": [
+          450
+        ],
+        "median_request_body_bytes": 475296.0,
+        "median_response_body_bytes": 12054778.0
+      },
+      "live_search": {
+        "n": 71,
+        "p50_ms": 941.364,
+        "p95_ms": 1443.214,
+        "straddling_end": 1
+      },
+      "write_ack": {
+        "n": 700,
+        "median_ms": 12.279,
+        "sum_ms": 9205.886,
+        "p95_ms": 15.933,
+        "http_calls": [
+          2
+        ],
+        "median_request_body_bytes": 180.0,
+        "median_response_body_bytes": 524.0
+      },
+      "final_state_verified": true
+    },
+    "listing": {
+      "durably_loaded_documents": {
+        "listing": 262381
+      },
+      "load_seconds": 4.233,
+      "optimize_seconds_after_load": 0.508,
+      "stats_before_search": {
+        "listing": {
+          "live_segment_count": 1,
+          "indexed_seq": 262381,
+          "committed_seq": 262381,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": true,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": 1796231390734909
+          }
+        }
+      },
+      "steady": {
+        "n": 8,
+        "median_ms": 2.867,
+        "sum_ms": 23.084,
+        "p95_ms": 2.985,
+        "http_calls": [
+          1
+        ],
+        "median_request_body_bytes": 380.0,
+        "median_response_body_bytes": 11048.0
+      },
+      "live_search": {
+        "n": 18944,
+        "p50_ms": 3.158,
+        "p95_ms": 3.759,
+        "straddling_end": 1
+      },
+      "write_ack": {
+        "n": 700,
+        "median_ms": 5.273,
+        "sum_ms": 3776.522,
+        "p95_ms": 6.322,
+        "http_calls": [
+          1
+        ],
+        "median_request_body_bytes": 161.0,
+        "median_response_body_bytes": 262.0
+      },
+      "final_state_verified": true
+    },
+    "opensearch": {
+      "listing_docs": 262381,
+      "index_config": {
+        "settings": {
+          "number_of_shards": 1,
+          "number_of_replicas": 0,
+          "translog.durability": "request",
+          "refresh_interval": "-1"
+        },
+        "mappings": {
+          "dynamic": "strict",
+          "properties": {
+            "sku": {
+              "type": "keyword"
+            },
+            "family": {
+              "type": "keyword"
+            },
+            "gtin14": {
+              "type": "keyword"
+            },
+            "fdc_id": {
+              "type": "keyword"
+            },
+            "title": {
+              "type": "keyword",
+              "index": false,
+              "doc_values": false
+            },
+            "department": {
+              "type": "keyword"
+            },
+            "shard": {
+              "type": "integer"
+            },
+            "store": {
+              "type": "keyword"
+            },
+            "available": {
+              "type": "integer"
+            },
+            "cents": {
+              "type": "integer"
+            },
+            "text": {
+              "type": "text",
+              "analyzer": "whitespace"
+            }
+          }
+        }
+      },
+      "durable_load_ms": 8314.001583028585,
+      "refresh_and_count_ready_ms": 9399.786333029624,
+      "search_segments_before_timing": 1,
+      "steady": {
+        "wall": {
+          "n": 8,
+          "p50_ms": 5.158,
+          "p95_ms": 12.566,
+          "max_ms": 12.566,
+          "sum_ms": 47.013
+        },
+        "server_took": {
+          "n": 8,
+          "p50_ms": 3.0,
+          "p95_ms": 11,
+          "max_ms": 11,
+          "sum_ms": 32
+        },
+        "top_20": [
+          "G-00852929002005",
+          "G-00041646124033",
+          "G-00014353180159",
+          "G-00790956403047",
+          "G-00035916111151",
+          "G-00788637101085",
+          "G-00011110864154",
+          "G-00099482519469",
+          "G-00036217168615",
+          "G-00075450132113",
+          "G-00024100104567",
+          "G-00041497051762",
+          "G-00021130139316",
+          "G-00028400577816",
+          "G-00031332410151",
+          "G-00036217168011",
+          "G-00036800318564",
+          "G-00041303000144",
+          "G-00041318251951",
+          "G-00078742263113"
+        ]
+      },
+      "live_search": {
+        "n": 52327,
+        "p50_ms": 1.205,
+        "p95_ms": 2.408,
+        "max_ms": 15.453,
+        "sum_ms": 69985.677
+      },
+      "write_ack": {
+        "n": 700,
+        "p50_ms": 8.454,
+        "p95_ms": 11.082,
+        "max_ms": 35.704,
+        "sum_ms": 6074.365
+      },
+      "straddling_end": 1,
+      "final_state_verified": true
+    }
+  }
+}

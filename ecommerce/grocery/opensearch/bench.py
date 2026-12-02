@@ -17,7 +17,17 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "sloop_layouts"))
-from scale import CATALOG, FACET_LIMIT, STORES, TOKEN, TOP, chunks, source, verify
+from scale import (
+    CATALOG,
+    FACET_LIMIT,
+    STORES,
+    TOKEN,
+    TOP,
+    chunks,
+    editorial_manifest,
+    source,
+    verify,
+)
 
 FIELDS = (*CATALOG, "available", "cents")
 TIMEOUT = 20
@@ -291,7 +301,8 @@ def steady(client, args, expected):
 
 
 def run(args, report):
-    manifest, records, _ = source(args.release, args.skus)
+    editorial = editorial_manifest(args.release, args.descriptions)
+    manifest, records, _ = source(args.release, args.skus, args.descriptions, editorial)
     expected = {
         fields["sku"]: {**fields, "available": stocks[args.store], "cents": price}
         for fields, text, price, stocks in records
@@ -312,6 +323,8 @@ def run(args, report):
             "server": client.call("/"),
             "client_platform": platform.platform(),
             "release": manifest,
+            "editorial": editorial,
+            "warmup_reads": args.warmups,
             "skus": len(records),
             "listing_count": sum(len(stocks) for _, _, _, stocks in records),
             "search": {
@@ -343,7 +356,11 @@ def run(args, report):
         }
     )
     verify_search(client, args, expected, full=True)
-    verify_search(client, args, expected)
+    for _ in range(args.warmups):
+        verify_search(client, args, expected)
+    report["search_segments_before_timing"] = client.call(
+        client.index + "/_stats/segments"
+    )["_all"]["primaries"]["segments"]["count"]
     report["full_initial_search_verified"] = True
     report["steady"] = steady(client, args, expected)
     report["hot_sku"] = hot
@@ -361,6 +378,10 @@ def main():
     parser.add_argument("--term", default="cheese")
     parser.add_argument("--category")
     parser.add_argument("--reads", type=int, default=8)
+    parser.add_argument("--warmups", type=int, default=1)
+    parser.add_argument(
+        "--descriptions", type=Path, help="verified editorial release directory"
+    )
     parser.add_argument("--seconds", type=int, default=70)
     parser.add_argument("--rate", type=int, default=10)
     args = parser.parse_args()
@@ -368,7 +389,10 @@ def main():
         parser.error(
             "--term must be one lowercase ASCII word matching the source analyzer"
         )
-    if min(args.skus, args.batch, args.reads, args.rate) < 1 or args.seconds < 0:
+    if (
+        min(args.skus, args.batch, args.reads, args.rate) < 1
+        or min(args.seconds, args.warmups) < 0
+    ):
         parser.error(
             "Counts, batch size, reads and rate must be positive, and seconds nonnegative"
         )
