@@ -35,7 +35,9 @@ The release supplies product identities and label facts. Store listings, prices,
 
 ### Compare SloopDB projections
 
-The [three runnable layouts and measured pilot results](sloop_layouts/README.md) compare a normalized catalog, a SKU projection and one document per store listing under the same queries, facets and updates. The full-release storefront uses SQLite FTS5 for search. On the small snapshot, start SloopDB with a writable data root and supply a fresh namespace to use engine ranking and the live operations adapter. Set `SEARCHLOOP_API_KEY` if required. Each command creates a namespace.
+The [SloopDB comparison](sloop_layouts/README.md) projects the same retailer data into a normalized catalog, a SKU catalog with local state, and one document per store listing. Use the [three-store fixture runner](sloop_layouts/compare.py) for family edits, stockouts and price overrides. The [USDA release runner](sloop_layouts/scale.py) measures ranked search with exact store-filtered facets while stock and prices change across a six-store assortment.
+
+The full-release storefront uses SQLite FTS5 for search. On the small snapshot, start SloopDB with a writable data root and supply a fresh namespace to use engine ranking and the live operations adapter. Set `SEARCHLOOP_API_KEY` if required. Each command creates a namespace.
 
 ```sh
 python3 check.py snapshot --engine http://127.0.0.1:8080 --namespace grocery-check-01
