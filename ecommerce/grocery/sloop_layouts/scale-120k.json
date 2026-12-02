@@ -1,0 +1,378 @@
+{
+  "prefix": "market-scale-abb82bdbe1",
+  "route": "by-name",
+  "client_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "term": "cheese",
+  "store": "0",
+  "category_filter": null,
+  "batch_size": 500,
+  "reader_clients": 1,
+  "writer_clients_during_mixed": 1,
+  "layouts": {
+    "normalized": {
+      "durably_loaded_documents": {
+        "family": 120000,
+        "sku": 120000,
+        "state": 179989
+      },
+      "stats_after_load": {
+        "family": {
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 120000,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          }
+        },
+        "sku": {
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 120000,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          }
+        },
+        "state": {
+          "live_segment_count": 1,
+          "indexed_seq": 88000,
+          "committed_seq": 179989,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          }
+        }
+      },
+      "load_seconds": 9.032,
+      "steady": {
+        "rank_plus_stock_keyword_facets": {
+          "n": 8,
+          "median_ms": 19901.089,
+          "sum_ms": 160247.685,
+          "p95_ms": 23274.997,
+          "http_calls": [
+            297
+          ],
+          "median_request_body_bytes": 261840.0,
+          "median_response_body_bytes": 5613829.0
+        }
+      },
+      "mixed": {
+        "writer_seconds": 0.26034424995305017,
+        "logical_updates_per_second": 57.62,
+        "successful_logical_updates": 15,
+        "errors": 0,
+        "measurements": {
+          "rank_plus_stock_keyword_facets": {
+            "n": 1,
+            "median_ms": 19483.344,
+            "sum_ms": 19483.344,
+            "p95_ms": 19483.344,
+            "http_calls": [
+              297
+            ],
+            "median_request_body_bytes": 261840,
+            "median_response_body_bytes": 5613610
+          },
+          "stock_and_price_ack": {
+            "n": 15,
+            "median_ms": 15.058,
+            "sum_ms": 260.273,
+            "p95_ms": 49.665,
+            "http_calls": [
+              2
+            ],
+            "median_request_body_bytes": 180,
+            "median_response_body_bytes": 524
+          }
+        }
+      }
+    },
+    "sku": {
+      "durably_loaded_documents": {
+        "sku": 120000,
+        "state": 179989
+      },
+      "stats_after_load": {
+        "sku": {
+          "live_segment_count": 1,
+          "indexed_seq": 83000,
+          "committed_seq": 120000,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          }
+        },
+        "state": {
+          "live_segment_count": 1,
+          "indexed_seq": 115000,
+          "committed_seq": 179989,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          }
+        }
+      },
+      "load_seconds": 6.63,
+      "steady": {
+        "rank_plus_stock_keyword_facets": {
+          "n": 8,
+          "median_ms": 11869.728,
+          "sum_ms": 94903.541,
+          "p95_ms": 11940.424,
+          "http_calls": [
+            212
+          ],
+          "median_request_body_bytes": 212526.0,
+          "median_response_body_bytes": 5680269.0
+        }
+      },
+      "mixed": {
+        "writer_seconds": 0.27074850001372397,
+        "logical_updates_per_second": 55.4,
+        "successful_logical_updates": 15,
+        "errors": 0,
+        "measurements": {
+          "rank_plus_stock_keyword_facets": {
+            "n": 1,
+            "median_ms": 12570.022,
+            "sum_ms": 12570.022,
+            "p95_ms": 12570.022,
+            "http_calls": [
+              212
+            ],
+            "median_request_body_bytes": 212526,
+            "median_response_body_bytes": 5678927
+          },
+          "stock_and_price_ack": {
+            "n": 15,
+            "median_ms": 16.002,
+            "sum_ms": 270.669,
+            "p95_ms": 46.49,
+            "http_calls": [
+              2
+            ],
+            "median_request_body_bytes": 180,
+            "median_response_body_bytes": 524
+          }
+        }
+      }
+    },
+    "listing": {
+      "durably_loaded_documents": {
+        "listing": 179989
+      },
+      "stats_after_load": {
+        "listing": {
+          "live_segment_count": 2,
+          "indexed_seq": 154000,
+          "committed_seq": 179989,
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          }
+        }
+      },
+      "load_seconds": 5.068,
+      "steady": {
+        "rank_plus_stock_keyword_facets": {
+          "n": 8,
+          "median_ms": 190.562,
+          "sum_ms": 1525.567,
+          "p95_ms": 195.983,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 380.0,
+          "median_response_body_bytes": 10050.0
+        }
+      },
+      "mixed": {
+        "writer_seconds": 0.1484950830345042,
+        "logical_updates_per_second": 101.01,
+        "successful_logical_updates": 15,
+        "errors": 0,
+        "measurements": {
+          "rank_plus_stock_keyword_facets": {
+            "n": 1,
+            "median_ms": 188.33,
+            "sum_ms": 188.33,
+            "p95_ms": 188.33,
+            "http_calls": [
+              1
+            ],
+            "median_request_body_bytes": 380,
+            "median_response_body_bytes": 10050
+          },
+          "stock_and_price_ack": {
+            "n": 15,
+            "median_ms": 7.968,
+            "sum_ms": 148.451,
+            "p95_ms": 35.31,
+            "http_calls": [
+              1
+            ],
+            "median_request_body_bytes": 161,
+            "median_response_body_bytes": 262
+          }
+        }
+      }
+    }
+  },
+  "release": {
+    "generator_version": 1,
+    "source_archive": "grocery-fdc-branded-20250424.zip",
+    "source_sha256": "a870f303ac28d837d516c6f3a7a98dce19b52279ca45ca6143c0c2e01bf51de1",
+    "as_of": "2025-04-24",
+    "seed": 42,
+    "eligible_gtins": 426626,
+    "files": {
+      "supplier_labels.jsonl": {
+        "rows": 120000,
+        "sha256": "ea86a3c1699b702c8c0477e031730fbc62becaaaf8df3aa77a9050397e1eb39e",
+        "bytes": 108484903
+      },
+      "retail_item_master.csv": {
+        "rows": 120000,
+        "sha256": "4827fe87727d2e1854788b8ee0bc74a6a1d1186903d3ad9aaa2fd0fc373d83e2",
+        "bytes": 11537279
+      },
+      "nutrient.csv": {
+        "rows": 477,
+        "sha256": "a899378b7dd100f626d66921eb6c66485c00d5b52933d4a0f71d2e4419cc32d2",
+        "bytes": 17540
+      },
+      "food_nutrient.csv": {
+        "rows": 1645939,
+        "sha256": "714b335c9971c8839e5f3d03dad8ab33acb140de2b6da33eb23fb5aa47e112aa",
+        "bytes": 60620580
+      }
+    }
+  },
+  "family_policy": "one family per observed SKU; source has no declared family IDs",
+  "skus": 120000,
+  "assortment_rows_by_store": {
+    "0": 29902,
+    "1": 29997,
+    "2": 29991,
+    "3": 30082,
+    "4": 30063,
+    "5": 29954
+  },
+  "expected_matches": 2045,
+  "expected_department_facet": {
+    "Cheese": 1109,
+    "Pepperoni, Salami & Cold Cuts": 10,
+    "Pickles, Olives, Peppers & Relishes": 32,
+    "Pasta by Shape & Type": 51,
+    "Pre-Packaged Fruit & Vegetables": 11,
+    "Cakes, Cupcakes, Snack Cakes": 22,
+    "Flavored Snack Crackers": 20,
+    "Pasta Dinners": 55,
+    "Pizza": 78,
+    "Biscuits/Cookies (Shelf Stable)": 1,
+    "Chips/Crisps/Snack Mixes - Natural/Extruded (Shelf Stable)": 1,
+    "Cakes - Sweet (Frozen)": 1,
+    "Prepared Soups": 1,
+    "Dough Based Products / Meals": 15,
+    "Savoury Bakery Products": 9,
+    "Cheese/Cheese Substitutes": 10,
+    "Frozen Appetizers & Hors D'oeuvres": 65,
+    "Dips & Salsa": 3,
+    "Other Frozen Desserts": 3,
+    "Other Snacks": 67,
+    "Prepared Pasta & Pizza Sauces": 11,
+    "Frozen Breakfast Sandwiches, Biscuits & Meals": 31,
+    "Crackers & Biscotti": 22,
+    "Popcorn, Peanuts, Seeds & Related Snacks": 13,
+    "Chips, Pretzels & Snacks": 33,
+    "Cake, Cookie & Cupcake Mixes": 3,
+    "Snacks": 8,
+    "Biscuits/Cookies": 5,
+    "Lunch Snacks & Combinations": 36,
+    "Frozen Dinners & Entrees": 75,
+    "Salad Dressing & Mayonnaise": 17,
+    "Frozen Prepared Sides": 9,
+    "Baking Decorations & Dessert Toppings": 4,
+    "Canned Soup": 3,
+    "Frozen Vegetables": 7,
+    "Other Cooking Sauces": 2,
+    "Other Deli": 46,
+    "Ice Cream & Frozen Yogurt": 3,
+    "Prepared Subs & Sandwiches": 14,
+    "Sausages, Hotdogs & Brats": 16,
+    "Butter & Spread": 2,
+    "Breakfast Sandwiches, Biscuits & Meals": 11,
+    "Frozen Bread & Dough": 11,
+    "Prepared Wraps and Burittos": 13,
+    "Other Soups": 2,
+    "Bacon, Sausages & Ribs": 2,
+    "Rice": 1,
+    "Seasoning Mixes, Salts, Marinades & Tenderizers": 4,
+    "Croissants, Sweet Rolls, Muffins & Other Pastries": 4,
+    "Cookies & Biscuits": 3,
+    "All Noodles": 1,
+    "Entrees, Sides & Small Meals": 3,
+    "Frozen Patties and Burgers": 4,
+    "Breads & Buns": 11,
+    "Crusts & Dough": 2,
+    "Bread & Muffin Mixes": 4,
+    "Ketchup, Mustard, BBQ & Cheese Sauce": 3,
+    "Cereal": 1,
+    "Sushi": 1,
+    "Yogurt": 2,
+    "Vegetable and Lentil Mixes": 1,
+    "Pizza Mixes & Other Dry Dinners": 2,
+    "Flavored Rice Dishes": 2,
+    "Canned & Bottled Beans": 1,
+    "Puddings & Custards": 1,
+    "French Fries, Potatoes & Onion Rings": 1,
+    "Sauces/Spreads/Dips/Condiments": 7,
+    "Other Meats": 1,
+    "Sandwiches/Filled Rolls/Wraps": 11,
+    "Deli Salads": 2,
+    "Honey": 1,
+    "Poultry, Chicken & Turkey": 1,
+    "Ready-Made Combination Meals": 2,
+    "Bread": 1,
+    "Meat/Poultry/Other Animals - Prepared/Processed": 3,
+    "Sweet Bakery Products": 1
+  },
+  "hot_sku": "G-00000001592122",
+  "health": {
+    "status": "ok",
+    "revision": "3294fab9cda61ff9564cf446fae6acdd68dbac42",
+    "version": "0.2.48"
+  }
+}
