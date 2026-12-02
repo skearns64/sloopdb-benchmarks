@@ -61,7 +61,12 @@
         details.className = "inspect-call";
         details.open = index === 0;
         const route = new URL(call.path).pathname;
-        details.append(node("summary", `${call.method} ${route} · ${call.http_ms} ms · ${call.status ?? "offline"}`));
+        const rank = call.request?.rank?.mode;
+        const purpose = rank === "vector" ? "Vector ranking"
+          : rank === "text" ? "Keyword ranking"
+          : call.request?.aggregations ? "Facets"
+          : call.request?.patch ? "Inventory patch" : "";
+        details.append(node("summary", [`${call.method} ${route}`, purpose, `${call.http_ms} ms`, call.status ?? "offline"].filter(Boolean).join(" · ")));
         const columns = document.createElement("div");
         columns.className = "inspect-columns";
         for (const [name, value] of [["Request", call.request], ["Response preview", call.response]]) {
