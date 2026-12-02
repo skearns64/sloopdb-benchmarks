@@ -246,59 +246,59 @@ class Market:
         return rows
 
     def basket(self, store, rows):
-        selected, missing = [], []
-        for role, need in NEEDS.items():
-            candidates = []
-            for row in rows:
-                if (
-                    row["store"] != store
-                    or row["role"] != role
-                    or row["gf_label"] != "yes"
-                ):
-                    continue
-                packs = int(
-                    (Decimal(need) / row["quantity"]).to_integral_value(
-                        rounding=ROUND_CEILING
-                    )
+        return choose_basket(store, rows, self.slots, self.now)
+
+
+def choose_basket(store, rows, slots, now):
+    selected, missing = [], []
+    for role, need in NEEDS.items():
+        candidates = []
+        for row in rows:
+            if row["store"] != store or row["role"] != role or row["gf_label"] != "yes":
+                continue
+            packs = int(
+                (Decimal(need) / row["quantity"]).to_integral_value(
+                    rounding=ROUND_CEILING
                 )
-                take = need if row["weighted"] else packs
-                if row["available"] < take:
-                    continue
-                cost = Decimal(take * row["cents"]) / (
-                    row["quantity"] if row["weighted"] else 1
-                )
-                cents = int(cost.quantize(Decimal(1), rounding=ROUND_HALF_UP))
-                candidates.append((cents, row["sku"], take, row))
-            if candidates:
-                cents, sku, take, row = min(candidates, key=lambda v: v[:2])
-                selected.append(
-                    {
-                        "sku": sku,
-                        "title": row["title"],
-                        "take": take,
-                        "unit": "g" if row["weighted"] else "pack",
-                        "cents": cents,
-                    }
-                )
-            else:
-                missing.append(role)
-        slot = next(
-            (
-                s["id"]
-                for s in self.slots
-                if s["store"] == store and self.now < s["cutoff"] and s["remaining"] > 0
-            ),
-            None,
-        )
-        total = sum(r["cents"] for r in selected)
-        return {
-            "items": selected,
-            "missing": missing,
-            "total": total,
-            "budget": BUDGET,
-            "slot": slot,
-            "eligible": not missing and bool(slot) and total <= BUDGET,
-        }
+            )
+            take = need if row["weighted"] else packs
+            if row["available"] < take:
+                continue
+            cost = Decimal(take * row["cents"]) / (
+                row["quantity"] if row["weighted"] else 1
+            )
+            cents = int(cost.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+            candidates.append((cents, row["sku"], take, row))
+        if candidates:
+            cents, sku, take, row = min(candidates, key=lambda v: v[:2])
+            selected.append(
+                {
+                    "sku": sku,
+                    "title": row["title"],
+                    "take": take,
+                    "unit": "g" if row["weighted"] else "pack",
+                    "cents": cents,
+                }
+            )
+        else:
+            missing.append(role)
+    slot = next(
+        (
+            s["id"]
+            for s in slots
+            if s["store"] == store and now < s["cutoff"] and s["remaining"] > 0
+        ),
+        None,
+    )
+    total = sum(r["cents"] for r in selected)
+    return {
+        "items": selected,
+        "missing": missing,
+        "total": total,
+        "budget": BUDGET,
+        "slot": slot,
+        "eligible": not missing and bool(slot) and total <= BUDGET,
+    }
 
 
 if __name__ == "__main__":

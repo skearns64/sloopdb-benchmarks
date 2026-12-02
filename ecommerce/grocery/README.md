@@ -8,45 +8,38 @@ The [120,000-product source release and writing comparison](generation/README.md
 
 ## Run the storefront
 
-From this directory, with Python 3.10 or later:
+Daybreak requires a running SloopDB server with a writable data root. From this directory, use Python 3.10 or later to generate the three-store fixture, load a fresh namespace and start the storefront. Set `SEARCHLOOP_API_KEY` if your server requires authentication.
 
 ```sh
 python3 grocery.py snapshot
-python3 check.py snapshot
-python3 demo.py snapshot
+python3 load_storefront.py snapshot --engine http://127.0.0.1:8080 --namespace daybreak
+python3 demo.py --engine http://127.0.0.1:8080 --namespace daybreak
 ```
 
-Open [Daybreak Market](http://127.0.0.1:8097/) or the [operations console](http://127.0.0.1:8097/ops). The three-store pilot works offline with Python and SQLite FTS5. In the console, reserve the last promoted package of white corn tortillas at Elm Street. The gluten-free taco basket switches to yellow corn tortillas, while Lake Avenue keeps its original offer. Restart rewinds the shared demo clock. The source snapshot is immutable.
+Open [Daybreak Market](http://127.0.0.1:8097/) or the [operations console](http://127.0.0.1:8097/ops). In the console, reserve the last promoted package of white corn tortillas at Elm Street. The gluten-free taco basket switches to yellow corn tortillas, and the store listing becomes out of stock in the storefront. Lake Avenue keeps its inventory. Restart rewinds the shared demo clock.
 
 ### Run with 175,000 branded products
 
-Prepare the [USDA release, optional local-GPU descriptions and weekly commercial feed](generation/README.md) and [optional exact-barcode photographs](generation/packshots.md). Point each flag at the corresponding local output. The cache is rebuilt when its input fingerprint changes.
+Prepare the [USDA catalog, optional GPU descriptions and weekly commercial feed](generation/README.md) and [optional exact-barcode photographs](generation/packshots.md). Load the source files into a fresh namespace once. Reconnect to that namespace to restart the web process.
 
 ```sh
-python3 demo.py snapshot \
+python3 load_storefront.py snapshot --engine http://127.0.0.1:8080 --namespace daybreak-175k \
   --catalog-release data/branded-175k-20250424 \
-  --catalog-cache data/market.sqlite \
   --commercial data/weekly-commercial \
   --descriptions data/gemma-175k-20250424/descriptions.jsonl \
   --packshots data/daybreak-packshots.jsonl
+python3 demo.py --engine http://127.0.0.1:8080 --namespace daybreak-175k
 ```
 
-The release supplies product identities and label facts. Store listings, prices, stock, deals and campaigns are simulated. A partial editorial file can be used while the GPU workers finish the release. Products without selected front photos use a labeled aisle illustration. [Storefront artwork](shop/assets/README.md)
+The loader writes store × SKU listings with title and body text fields, product detail documents and the scenario records. The web process reads catalog facts, suggestions, exact facets, recommendations and promotions from SloopDB. The operations console and shopper paths use the same listing documents. Each inventory event writes the timeline and changed price or stock fields in one durable request. The shop prices and stock are simulated. [Storefront artwork](shop/assets/README.md)
+
+Check a fresh disposable demo with `python3 check_storefront.py`. When running the branded release, supply `--branded-sku` and `--barcode` for an indexed USDA item to exercise the branded detail and scheduled placement checks.
 
 ### Compare SloopDB projections
 
 The [175,000-product benchmark](benchmark-175k.md) tests all three SloopDB projections and OpenSearch with the same indexed title and Gemma description text.
 
-The [SloopDB comparison](sloop_layouts/README.md) projects the same retailer data into a normalized catalog, a SKU catalog with local state, and one document per store listing. Use the [three-store fixture runner](sloop_layouts/compare.py) for family edits, stockouts and price overrides. The [USDA release runner](sloop_layouts/scale.py) measures ranked search with exact store-filtered facets while stock and prices change across a six-store assortment.
-
-The full-release storefront uses SQLite FTS5 for search. On the small snapshot, start SloopDB with a writable data root and supply a fresh namespace to use engine ranking and the live operations adapter. Set `SEARCHLOOP_API_KEY` if required. Each command creates a namespace.
-
-```sh
-python3 check.py snapshot --engine http://127.0.0.1:8080 --namespace grocery-check-01
-python3 demo.py snapshot --engine http://127.0.0.1:8080 --namespace grocery-demo-01
-```
-
-The adapter projects each ranged SKU × store into one document, writes changed documents with `:writeDocuments`, and retrieves matches and basket candidates with `:query`. Free text uses the engine's text ranker. The pilot retrieves up to 100 candidates for a branch and assembles the basket in Python; the pilot has fewer than 100 listings at every branch. Store-local candidate retrieval with pagination or per-role queries is needed for the retailer-scale version. Slot capacity and the business clock are simulated locally.
+The [three-store fixture runner](sloop_layouts/compare.py) exercises family edits, stockouts and price overrides. The [USDA release runner](sloop_layouts/scale.py) measures ranked search with exact store-filtered facets while stock and prices change. The benchmark's six-store projection uses the frozen source separately from the storefront.
 
 ## What the data looks like
 
