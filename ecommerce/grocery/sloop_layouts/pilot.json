@@ -1,0 +1,499 @@
+{
+  "health": {
+    "status": "ok",
+    "revision": "3294fab9cda61ff9564cf446fae6acdd68dbac42",
+    "version": "0.2.48"
+  },
+  "prefix": "market-layout-122a382eb2a7",
+  "route": "by-name",
+  "seed": 42,
+  "fixture": {
+    "stores": {
+      "rows": 3,
+      "sha256": "a9a42bc404d2c2550df94b507cdfc9e276ffe0d21b660557afaeddc9abb7b777"
+    },
+    "families": {
+      "rows": 30,
+      "sha256": "a1c7ca9be22cfec8d1da1f1087becf787665a8526c0969d70909c9eba2b350a3"
+    },
+    "skus": {
+      "rows": 55,
+      "sha256": "ef3d778ef45c8ae79a06f6036d77a96c392acf54f6504335c53f86e04fdc57be"
+    },
+    "offers": {
+      "rows": 56,
+      "sha256": "09bde0d7628ab33289e79b08891dd89e44e44c89f2c0bf84bc5cdf07aec02f58"
+    },
+    "inventory": {
+      "rows": 156,
+      "sha256": "bcfeb5f0e203836f08ac5c67177f9b54694fb86538f02ae8accb16e49b2d9b26"
+    },
+    "reviews": {
+      "rows": 30,
+      "sha256": "2a50e062044a61d64542e3e21cddff24586810bb37ba67f699ff94a1b168e43f"
+    },
+    "queries": {
+      "rows": 30,
+      "sha256": "0d65a671c172f92415f8f07938dddea5da0de3e766aae1009f345d0477f77683"
+    },
+    "slots": {
+      "rows": 3,
+      "sha256": "767af7a6adb2a1a8ee8466da3e6f6b3913aab635834f10a527be6bed10ec3d9b"
+    },
+    "events": {
+      "rows": 5,
+      "sha256": "7cf749be74074fc115d8d1071e12de4bde6cc546e15f108fffb7da5862444960"
+    }
+  },
+  "client_platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "layouts": {
+    "normalized": {
+      "load_ms": 196.986,
+      "stats_after_load": {
+        "family": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": true,
+            "optimized": true,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 30
+        },
+        "sku": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 55
+        },
+        "state": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 156
+        }
+      },
+      "documents_by_namespace": {
+        "family": 30,
+        "sku": 55,
+        "state": 156
+      },
+      "physical_mutation_documents": {
+        "branch_stock": 1,
+        "national_copy": 1,
+        "national_price_with_override": 1,
+        "national_price_all_branches": 1
+      },
+      "measurements": {
+        "search_plus_department_facet": {
+          "n": 30,
+          "median_ms": 4.078,
+          "sum_ms": 122.472,
+          "p95_ms": 4.82,
+          "http_calls": [
+            3
+          ],
+          "median_request_body_bytes": 657.0,
+          "median_response_body_bytes": 3820.0
+        },
+        "branch_stock_durable_ack": {
+          "n": 30,
+          "median_ms": 7.998,
+          "sum_ms": 247.336,
+          "p95_ms": 11.755,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 82.0,
+          "median_response_body_bytes": 250.0
+        },
+        "branch_stock_visibility_check": {
+          "n": 30,
+          "median_ms": 12.068,
+          "sum_ms": 368.411,
+          "p95_ms": 15.43,
+          "http_calls": [
+            6
+          ],
+          "median_request_body_bytes": 1313.0,
+          "median_response_body_bytes": 7578.0
+        },
+        "national_copy_durable_ack": {
+          "n": 30,
+          "median_ms": 8.126,
+          "sum_ms": 242.005,
+          "p95_ms": 9.04,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 338.0,
+          "median_response_body_bytes": 248.0
+        },
+        "national_copy_visibility_check": {
+          "n": 30,
+          "median_ms": 14.662,
+          "sum_ms": 451.161,
+          "p95_ms": 18.597,
+          "http_calls": [
+            9
+          ],
+          "median_request_body_bytes": 1766.0,
+          "median_response_body_bytes": 5867.5
+        },
+        "national_price_with_override_durable_ack": {
+          "n": 30,
+          "median_ms": 8.123,
+          "sum_ms": 246.707,
+          "p95_ms": 9.471,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 81.0,
+          "median_response_body_bytes": 250.0
+        },
+        "national_price_with_override_visibility_check": {
+          "n": 30,
+          "median_ms": 16.346,
+          "sum_ms": 492.218,
+          "p95_ms": 20.534,
+          "http_calls": [
+            9
+          ],
+          "median_request_body_bytes": 1970.0,
+          "median_response_body_bytes": 11489.5
+        },
+        "national_price_all_branches_durable_ack": {
+          "n": 30,
+          "median_ms": 7.963,
+          "sum_ms": 234.812,
+          "p95_ms": 9.043,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 81.0,
+          "median_response_body_bytes": 250.0
+        },
+        "national_price_all_branches_visibility_check": {
+          "n": 30,
+          "median_ms": 15.644,
+          "sum_ms": 472.756,
+          "p95_ms": 19.492,
+          "http_calls": [
+            9
+          ],
+          "median_request_body_bytes": 1970.0,
+          "median_response_body_bytes": 11484.5
+        }
+      }
+    },
+    "sku": {
+      "load_ms": 125.776,
+      "stats_after_load": {
+        "sku": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 55
+        },
+        "state": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 156
+        }
+      },
+      "documents_by_namespace": {
+        "sku": 55,
+        "state": 156
+      },
+      "physical_mutation_documents": {
+        "branch_stock": 1,
+        "national_copy": 2,
+        "national_price_with_override": 1,
+        "national_price_all_branches": 1
+      },
+      "measurements": {
+        "search_plus_department_facet": {
+          "n": 30,
+          "median_ms": 2.981,
+          "sum_ms": 91.548,
+          "p95_ms": 3.611,
+          "http_calls": [
+            2
+          ],
+          "median_request_body_bytes": 500.0,
+          "median_response_body_bytes": 4050.0
+        },
+        "branch_stock_durable_ack": {
+          "n": 30,
+          "median_ms": 7.971,
+          "sum_ms": 242.024,
+          "p95_ms": 9.126,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 82.0,
+          "median_response_body_bytes": 250.0
+        },
+        "branch_stock_visibility_check": {
+          "n": 30,
+          "median_ms": 11.389,
+          "sum_ms": 329.019,
+          "p95_ms": 13.914,
+          "http_calls": [
+            4
+          ],
+          "median_request_body_bytes": 999.0,
+          "median_response_body_bytes": 8038.0
+        },
+        "national_copy_durable_ack": {
+          "n": 30,
+          "median_ms": 8.382,
+          "sum_ms": 261.525,
+          "p95_ms": 10.911,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 833.0,
+          "median_response_body_bytes": 250.0
+        },
+        "national_copy_visibility_check": {
+          "n": 30,
+          "median_ms": 13.545,
+          "sum_ms": 403.292,
+          "p95_ms": 16.525,
+          "http_calls": [
+            6
+          ],
+          "median_request_body_bytes": 1349.0,
+          "median_response_body_bytes": 5000.5
+        },
+        "national_price_with_override_durable_ack": {
+          "n": 30,
+          "median_ms": 8.448,
+          "sum_ms": 251.753,
+          "p95_ms": 9.363,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 81.0,
+          "median_response_body_bytes": 250.0
+        },
+        "national_price_with_override_visibility_check": {
+          "n": 30,
+          "median_ms": 13.868,
+          "sum_ms": 403.485,
+          "p95_ms": 16.377,
+          "http_calls": [
+            6
+          ],
+          "median_request_body_bytes": 1499.0,
+          "median_response_body_bytes": 12171.0
+        },
+        "national_price_all_branches_durable_ack": {
+          "n": 30,
+          "median_ms": 8.08,
+          "sum_ms": 241.13,
+          "p95_ms": 9.276,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 81.0,
+          "median_response_body_bytes": 250.0
+        },
+        "national_price_all_branches_visibility_check": {
+          "n": 30,
+          "median_ms": 13.742,
+          "sum_ms": 405.27,
+          "p95_ms": 15.886,
+          "http_calls": [
+            6
+          ],
+          "median_request_body_bytes": 1499.0,
+          "median_response_body_bytes": 12163.5
+        }
+      }
+    },
+    "listing": {
+      "load_ms": 71.063,
+      "stats_after_load": {
+        "listing": {
+          "readiness": {
+            "basis": "manifest_anchored",
+            "accepted": false,
+            "durable": true,
+            "base_readable": false,
+            "index_ready": false,
+            "optimized": false,
+            "optimized_publish_unix_us": null
+          },
+          "live_segment_count": 0,
+          "indexed_seq": 0,
+          "committed_seq": 156
+        }
+      },
+      "documents_by_namespace": {
+        "listing": 156
+      },
+      "physical_mutation_documents": {
+        "branch_stock": 1,
+        "national_copy": 6,
+        "national_price_with_override": 1,
+        "national_price_all_branches": 3
+      },
+      "measurements": {
+        "search_plus_department_facet": {
+          "n": 30,
+          "median_ms": 2.937,
+          "sum_ms": 88.134,
+          "p95_ms": 3.453,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 425.0,
+          "median_response_body_bytes": 3166.0
+        },
+        "branch_stock_durable_ack": {
+          "n": 30,
+          "median_ms": 7.982,
+          "sum_ms": 242.472,
+          "p95_ms": 9.242,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 82.0,
+          "median_response_body_bytes": 251.0
+        },
+        "branch_stock_visibility_check": {
+          "n": 30,
+          "median_ms": 10.867,
+          "sum_ms": 310.931,
+          "p95_ms": 12.98,
+          "http_calls": [
+            2
+          ],
+          "median_request_body_bytes": 849.0,
+          "median_response_body_bytes": 6030.0
+        },
+        "national_copy_durable_ack": {
+          "n": 30,
+          "median_ms": 8.035,
+          "sum_ms": 242.489,
+          "p95_ms": 9.754,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 2599.0,
+          "median_response_body_bytes": 251.0
+        },
+        "national_copy_visibility_check": {
+          "n": 30,
+          "median_ms": 12.756,
+          "sum_ms": 375.374,
+          "p95_ms": 15.286,
+          "http_calls": [
+            3
+          ],
+          "median_request_body_bytes": 1262.0,
+          "median_response_body_bytes": 3525.0
+        },
+        "national_price_with_override_durable_ack": {
+          "n": 30,
+          "median_ms": 7.859,
+          "sum_ms": 237.99,
+          "p95_ms": 9.14,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 81.0,
+          "median_response_body_bytes": 251.0
+        },
+        "national_price_with_override_visibility_check": {
+          "n": 30,
+          "median_ms": 14.0,
+          "sum_ms": 409.834,
+          "p95_ms": 16.209,
+          "http_calls": [
+            3
+          ],
+          "median_request_body_bytes": 1274.0,
+          "median_response_body_bytes": 9514.0
+        },
+        "national_price_all_branches_durable_ack": {
+          "n": 30,
+          "median_ms": 8.101,
+          "sum_ms": 247.062,
+          "p95_ms": 9.372,
+          "http_calls": [
+            1
+          ],
+          "median_request_body_bytes": 174.0,
+          "median_response_body_bytes": 251.0
+        },
+        "national_price_all_branches_visibility_check": {
+          "n": 30,
+          "median_ms": 14.04,
+          "sum_ms": 416.509,
+          "p95_ms": 17.149,
+          "http_calls": [
+            3
+          ],
+          "median_request_body_bytes": 1274.0,
+          "median_response_body_bytes": 9510.0
+        }
+      }
+    }
+  },
+  "baseline_matches": {
+    "elm": 8,
+    "lake": 8,
+    "hill": 8
+  },
+  "baseline_department_facets": {
+    "elm": {
+      "Bakery": 8
+    },
+    "lake": {
+      "Bakery": 8
+    },
+    "hill": {
+      "Bakery": 8
+    }
+  }
+}
