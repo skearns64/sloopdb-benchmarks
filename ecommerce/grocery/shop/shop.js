@@ -592,6 +592,9 @@ async function initialize() {
   main.innerHTML = '<div class="section">' + state("Opening the market…") + "</div>";
   try {
     meta = await api("meta");
+    const engine = $("#shop-engine");
+    engine.hidden = meta.backend !== "SloopDB";
+    if (!engine.hidden) engine.title = `SloopDB ${meta.engine_version}`;
     if (!currentStore()) store = meta.default_store;
     draw();
   } catch {
