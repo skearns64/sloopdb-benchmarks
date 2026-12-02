@@ -8,14 +8,17 @@ from urllib.request import Request, urlopen
 
 
 def verify(base, branded_sku=None, barcode=None):
-    def request(path, body=None, **params):
+    def request(path, body=None, *, inspect=False, **params):
         url = base.rstrip("/") + path
         if params:
             url += "?" + urlencode(params, doseq=True)
         req = Request(
             url,
             data=None if body is None else json.dumps(body).encode(),
-            headers={"Content-Type": "application/json"},
+            headers={
+                "Content-Type": "application/json",
+                **({"X-Daybreak-Inspect": "1"} if inspect else {}),
+            },
         )
         with urlopen(req, timeout=12) as response:
             return json.load(response)
@@ -24,10 +27,12 @@ def verify(base, branded_sku=None, barcode=None):
         return request("/api/shop/" + route, **params)
 
     assert request("/health")["engine"]["status"] == "ok"
-    assert shop("meta")["backend"] == "SloopDB"
+    meta = shop("meta")
+    assert meta["backend"] == "SloopDB"
     assert shop("suggest", q="avo")["suggestions"]
     assert shop("search", q="avocdao")["corrected_query"] in ("avocado", "avocados")
     browse = shop("search")
+    assert "inspection" not in browse
     assert browse["total"] >= len(browse["items"]) > 0
     assert (
         sum(row["count"] for row in browse["facets"]["availability"]) == browse["total"]
@@ -47,6 +52,35 @@ def verify(base, branded_sku=None, barcode=None):
     cents = [row["price_cents"] for row in filtered["items"]]
     assert cents == sorted(cents)
     assert shop("recommend", ids="t01-1,a01-1")["items"]
+    if "vector" in meta["search_modes"]:
+        semantic = shop(
+            "search",
+            q="creamy green fruit for guacamole",
+            mode="vector",
+            department="Produce",
+            availability="in_stock",
+            sort="price_asc",
+            inspect=True,
+        )
+        assert semantic["search_mode"] == "vector"
+        assert 0 < semantic["total"] <= semantic["vector_limit"]
+        items = semantic["items"]
+        assert items and all(
+            row["department"] == "Produce" and row["available"] for row in items
+        )
+        prices = [row["price_cents"] for row in items]
+        assert prices == sorted(prices)
+        ranking = semantic["inspection"][0]
+        assert ranking["path"].endswith(":query")
+        assert ranking["request"]["rank"]["mode"] == "vector"
+        assert ranking["response"]["hits"]
+        assert (
+            sum(
+                call["request"]["rank"]["mode"] == "vector"
+                for call in semantic["inspection"]
+            )
+            == 3
+        )
 
     if branded_sku and barcode:
         branded = shop("product", id=branded_sku)["product"]
@@ -67,7 +101,12 @@ def verify(base, branded_sku=None, barcode=None):
     assert shop("product", store="elm", id="t01-1")["product"]["available"] == 1
 
     try:
-        assert request("/advance", {"step": 0})["step"] == 1
+        advance = request("/advance", {"step": 0}, inspect=True)
+        assert advance["step"] == 1
+        assert any(
+            call["path"].endswith(":writeDocuments") and call["request"].get("patch")
+            for call in advance["inspection"]
+        )
         assert shop("product", store="elm", id="t01-1")["product"]["available"] == 0
         assert not shop("search", store="elm", q="t01-1", availability="in_stock")[
             "items"

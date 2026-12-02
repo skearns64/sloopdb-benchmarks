@@ -5,6 +5,7 @@ const main = $("#main");
 const panel = $("#panel");
 const panelContent = $("#panel-content");
 const searchInput = $("#search-input");
+const searchMode = $("#search-mode");
 const suggestions = $("#suggestions");
 const path = "/shop/";
 const money = new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"});
@@ -43,6 +44,7 @@ let choice = -1;
 let suggestTimer;
 let suggestRequest;
 let params = new URLSearchParams(location.search);
+let searchPreference = "keyword";
 panel.setAttribute("aria-labelledby", "panel-title");
 
 function link(values = {}) {
@@ -58,9 +60,11 @@ const itemCount = () => Object.values(cart()).reduce((total, line) => total + li
 
 async function api(endpoint, query, signal) {
   const url = `/api/shop/${endpoint}${query ? "?" + new URLSearchParams(query) : ""}`;
-  const response = await fetch(url, {signal});
+  const response = await fetch(url, daybreakInspector.options({signal}));
   if (!response.ok) throw new Error(`Request failed (${response.status})`);
-  return response.json();
+  const data = await response.json();
+  daybreakInspector.accept(endpoint + (query ? " · " + new URLSearchParams(query) : ""), data);
+  return data;
 }
 
 function navigate(url, scroll = true) {
@@ -235,10 +239,14 @@ function pages(data) {
     ${data.page < data.pages ? button(data.page + 1, "Next") : ""}</nav>`;
 }
 
-function toolbar(total) {
+function toolbar({total, search_mode, vector_limit}) {
   const options = [["relevance", "Relevance"], ["price_asc", "Price, low to high"], ["price_desc", "Price, high to low"], ["name", "Name A–Z"]];
   const sort = params.get("sort") ?? "relevance";
-  return `<div class="results-toolbar"><p>${total.toLocaleString()} ${total === 1 ? "product" : "products"}</p><button class="soft-button mobile-filter" data-open="filters">${icon("filter")} Filters</button><label>Sort <select id="sort">${options.map(([value, name]) => `<option value="${value}"${sort === value ? " selected" : ""}>${name}</option>`).join("")}</select></label></div>`;
+  const count = total.toLocaleString();
+  const scope = search_mode === "vector"
+    ? `${count} semantic ${total === 1 ? "match" : "matches"} · Up to ${vector_limit} per search`
+    : `${count} ${total === 1 ? "product" : "products"}`;
+  return `<div class="results-toolbar"><p>${scope}</p><button class="soft-button mobile-filter" data-open="filters">${icon("filter")} Filters</button><label>Sort <select id="sort">${options.map(([value, name]) => `<option value="${value}"${sort === value ? " selected" : ""}>${name}</option>`).join("")}</select></label></div>`;
 }
 
 async function results(signal) {
@@ -265,7 +273,7 @@ async function results(signal) {
     const correction = data.corrected_query ? `<p class="correction">Showing matches for “${escape(data.corrected_query)}”</p>` : "";
     const focused = document.activeElement;
     const activeFilter = focused?.matches("[data-filter]") ? [focused.dataset.filter, focused.value, panel.contains(focused)] : null;
-    main.innerHTML = `${heading}${correction}${activeChips()}<div class="results-layout">${filters()}<section class="results" aria-label="Products">${toolbar(data.total)}${placementShelf(placements)}${content}</section></div>`;
+    main.innerHTML = `${heading}${correction}${activeChips()}<div class="results-layout">${filters()}<section class="results" aria-label="Products">${toolbar(data)}${placementShelf(placements)}${content}</section></div>`;
     if (panel.open && mode === "filters") renderPanel();
     if (activeFilter) {
       const [key, value, inPanel] = activeFilter;
@@ -339,6 +347,8 @@ function draw(scroll = false) {
   main.removeAttribute("aria-busy");
   params = new URLSearchParams(location.search);
   searchInput.value = params.get("q") ?? "";
+  if (params.has("q")) searchPreference = params.get("mode") === "vector" ? "vector" : "keyword";
+  showSearchMode();
   hideSuggestions();
   renderNavigation();
   if (scroll) window.scrollTo(0, 0);
@@ -433,8 +443,27 @@ function hideSuggestions() {
 function submitSearch(value) {
   const query = value.trim();
   hideSuggestions();
-  navigate(query ? browse({q: query}) : browse());
+  navigate(query ? browse({q: query, ...(searchMode.value === "vector" ? {mode: "vector"} : {})}) : browse());
 }
+
+function showSearchMode() {
+  searchMode.value = searchPreference;
+  searchInput.placeholder = searchMode.value === "vector"
+    ? "Try a meal, ingredient, or craving"
+    : "Search groceries, brands, and more";
+}
+
+searchMode.addEventListener("change", () => {
+  searchPreference = searchMode.value;
+  showSearchMode();
+  hideSuggestions();
+  if (params.get("q") === searchInput.value.trim()) {
+    modify(next => {
+      if (searchMode.value === "vector") next.set("mode", "vector");
+      else next.delete("mode");
+    });
+  }
+});
 
 async function getSuggestions(query) {
   suggestRequest = new AbortController();
@@ -455,7 +484,7 @@ async function getSuggestions(query) {
 searchInput.addEventListener("input", () => {
   hideSuggestions();
   const query = searchInput.value.trim();
-  if (meta && query) suggestTimer = setTimeout(() => getSuggestions(query), 150);
+  if (meta && query && searchMode.value === "keyword") suggestTimer = setTimeout(() => getSuggestions(query), 150);
 });
 
 searchInput.addEventListener("keydown", event => {
@@ -592,6 +621,7 @@ async function initialize() {
   main.innerHTML = '<div class="section">' + state("Opening the market…") + "</div>";
   try {
     meta = await api("meta");
+    searchMode.hidden = !meta.search_modes?.includes("vector");
     const engine = $("#shop-engine");
     engine.hidden = meta.backend !== "SloopDB";
     if (!engine.hidden) engine.title = `SloopDB ${meta.engine_version}`;
@@ -602,4 +632,5 @@ async function initialize() {
   }
 }
 
+window.addEventListener("daybreak:inspect", () => { if (meta) draw(); });
 initialize();

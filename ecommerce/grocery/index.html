@@ -6,11 +6,12 @@
 <p id="error" role="alert"></p><div class="grid"><article><h2>Your basket</h2><div id="basket"></div><p id="total"></p><p id="promise"></p></article>
 <article><h2>Store operations</h2><p id="clock"></p><p id="last"></p><div class="actions"><button id="next"></button><button id="restart">Restart demo</button></div></article></div>
 <h2>Search this store</h2><form><input id="q" type="search" placeholder="Try corn tortillas" aria-label="Search groceries"><button>Search</button></form><section id="catalog" aria-label="Search results"></section></main>
+<link rel="stylesheet" href="/shop/inspector.css"><div data-inspector-mount></div><script src="/shop/inspector.js"></script>
 <script>
 const el=k=>document.getElementById(k),money=c=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(c/100);
 let step=0,request=0;
 function add(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
-async function api(path,opts){const r=await fetch(path,opts),v=await r.json();if(!r.ok)throw Error(v.error);return v}
+async function api(path,opts){const r=await fetch(path,daybreakInspector.options(opts)),v=await r.json();if(!r.ok)throw Error(v.error);daybreakInspector.accept(path,v);return v}
 async function load(){const id=++request,d=await api('/market?'+new URLSearchParams({store:el('store').value||'elm',q:el('q').value}));if(request!==id)return;
  if(!el('store').options.length)for(const s of d.stores)el('store').add(new Option(s.name,s.id));
  step=d.step;el('backend').textContent=d.backend;el('clock').textContent=d.now.replace('T',' · ')+' local time';
@@ -23,4 +24,5 @@ async function load(){const id=++request,d=await api('/market?'+new URLSearchPar
 async function run(f){try{el('error').textContent='';await f()}catch(e){el('error').textContent=e.message}}
 async function eventAt(path){await api(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({step})});await load()}
 el('store').onchange=()=>run(load);el('next').onclick=()=>run(()=>eventAt('/advance'));el('restart').onclick=()=>run(()=>eventAt('/restart'));document.querySelector('form').onsubmit=e=>{e.preventDefault();run(load)};run(load)
+window.addEventListener('daybreak:inspect',()=>run(load));
 </script></html>

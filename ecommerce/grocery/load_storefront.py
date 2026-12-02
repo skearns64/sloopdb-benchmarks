@@ -6,6 +6,7 @@ import hashlib
 import math
 import re
 import sys
+from base64 import b64encode
 from collections import defaultdict
 from datetime import datetime
 from itertools import islice
@@ -30,6 +31,7 @@ from catalog_fields import (
 )
 from grocery import Market
 from storefront_engine import Sloop, doc, packed, within
+from storefront_vectors import DIMENSION, VECTOR_FIELD, VectorRelease
 
 
 def lookup(path):
@@ -412,6 +414,11 @@ def rows(args):
             "ops_stores": list(stores.values()),
             "events": [row["label"] for row in market.events],
             "slots": market.slots,
+            **(
+                {"vectors": args.vector_release.manifest}
+                if getattr(args, "vector_release", None)
+                else {}
+            ),
             "bookings": sorted(
                 bookings, key=lambda row: (-(row["bid_cpc_cents"] or 0), row["flight"])
             ),
@@ -422,6 +429,49 @@ def rows(args):
     )
 
 
+def write_batch(engine, batch, vectors):
+    if vectors is None:
+        engine.write("upsert", batch)
+        return
+    products, controls = [], []
+    for document in batch:
+        target = products if document["attributes"]["kind"] != "config" else controls
+        target.append(document)
+    if products:
+        names = sorted({name for row in products for name in row["attributes"]})
+        engine.call(
+            ":writeDocuments",
+            {
+                "durability": "durable",
+                "upsert_columns": {
+                    "id": [row["id"] for row in products],
+                    "attributes": {
+                        name: [row["attributes"].get(name) for row in products]
+                        for name in names
+                    },
+                    "packed_vectors": {
+                        VECTOR_FIELD: {
+                            "base64": b64encode(
+                                vectors.batch(
+                                    [row["attributes"]["sku"] for row in products]
+                                )
+                            ).decode(),
+                            "dim": DIMENSION,
+                            "row_count": len(products),
+                        }
+                    },
+                },
+            },
+        )
+    if controls:
+        if (
+            any(row["id"] == "_settings" for row in controls)
+            and vectors.used != vectors.index.keys()
+        ):
+            raise ValueError("The vector release and storefront catalog differ")
+        engine.write("upsert", controls)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
@@ -429,13 +479,17 @@ def main():
     parser.add_argument("--namespace", required=True)
     for arg in ("catalog-release", "descriptions", "commercial", "packshots"):
         parser.add_argument("--" + arg, type=Path)
+    parser.add_argument(
+        "--vectors", type=Path, help="embedding artifact from embed_storefront.py"
+    )
     args = parser.parse_args()
+    args.vector_release = VectorRelease(args.vectors) if args.vectors else None
     engine = Sloop(args.engine, args.namespace)
-    engine.create()
+    engine.create(vectors=args.vector_release is not None)
     source = iter(rows(args))
     done = 0
     while batch := list(islice(source, 400)):
-        engine.write("upsert", batch)
+        write_batch(engine, batch, args.vector_release)
         done += len(batch)
         if done // 20000 != (done - len(batch)) // 20000:
             print(f"Loaded {done:,} documents", file=sys.stderr, flush=True)

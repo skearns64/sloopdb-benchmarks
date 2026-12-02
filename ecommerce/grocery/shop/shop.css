@@ -170,6 +170,19 @@ svg {
   font-size: 14px
 }
 
+.search-mode {
+  flex: none;
+  max-width: 7rem;
+  margin-right: 9px;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--forest);
+  font: inherit;
+  font-size: 13px
+}
+
 .search:focus-within {
   outline: 2px solid var(--forest);
   outline-offset: 2px
