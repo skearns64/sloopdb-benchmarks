@@ -35,6 +35,33 @@ The loader writes store × SKU listings with title and body text fields, product
 
 Check a fresh disposable demo with `python3 check_storefront.py`. When running the branded release, supply `--branded-sku` and `--barcode` for an indexed USDA item to exercise the branded detail and scheduled placement checks.
 
+### Inspect live queries
+
+Open **Query inspector** in the storefront footer or the operations console. Open it before an action or load the page with `?inspect=1` to capture from the start. The inspector shows the SloopDB route, HTTP status and elapsed time, and previews of the actual request and response. Searches expose the ranking request, facet aggregations, and any placement lookups. Advancing the inventory replay captures the durable write and the refreshed reads. Capture can be paused or cleared.
+
+### Enable semantic search
+
+Semantic mode uses 384-dimensional BGE embeddings and exact cosine ranking in SloopDB. The search applies the selected store and filters before ranking, and returns up to 120 candidates. Each facet counts the vector candidates with that facet's own selection lifted. Price and name sorting reorder those candidates. Barcode and SKU lookups stay exact.
+
+Use Python 3.12 and the pinned [quantized BGE ONNX release](https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/tree/aa8f8b060edb00e03bfdd08813a2949946c8ba55).
+
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-vector.txt
+mkdir -p data/bge
+model_url=https://huggingface.co/Qdrant/bge-small-en-v1.5-onnx-Q/resolve/aa8f8b060edb00e03bfdd08813a2949946c8ba55
+for asset in model_optimized.onnx tokenizer.json; do
+  curl -fL "$model_url/$asset" -o "data/bge/$asset"
+done
+python embed_storefront.py snapshot --model-dir data/bge --output data/daybreak-vectors
+python load_storefront.py snapshot --engine http://127.0.0.1:8080 \
+  --namespace daybreak-vector --vectors data/daybreak-vectors
+python demo.py --engine http://127.0.0.1:8080 --namespace daybreak-vector --vector-model data/bge
+```
+
+For the branded release, pass the same `--catalog-release` and `--descriptions` arguments to both the embedding and loading commands. The generator embeds each SKU once from its title, department, category and searchable description. The loader attaches the resulting vector to each store listing and verifies SKU coverage. Regenerate the artifact after changing the embedded product text. The storefront verifies the query model against the catalog's model fingerprints at startup.
+
 ### Compare SloopDB projections
 
 The [175,000-product benchmark](benchmark-175k.md) tests all three SloopDB projections and OpenSearch with the same indexed title and Gemma description text.

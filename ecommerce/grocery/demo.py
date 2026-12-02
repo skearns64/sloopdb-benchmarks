@@ -3,11 +3,14 @@
 import argparse
 import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from threading import RLock
 from urllib.parse import parse_qs, urlsplit
 
 from grocery import ROOT
+from query_inspector import inspect
 from storefront_engine import Sloop, Storefront
+from storefront_vectors import Encoder
 
 STATIC_TYPES = {
     ".html": "text/html; charset=utf-8",
@@ -19,8 +22,8 @@ STATIC_TYPES = {
 }
 
 
-def serve(port, engine):
-    catalog = Storefront(engine)
+def serve(port, engine, model=None):
+    catalog = Storefront(engine, Encoder(model, threads=2) if model else None)
     lock = RLock()
     routes = {
         "/api/shop/meta": lambda _: catalog.meta(),
@@ -44,6 +47,14 @@ def serve(port, engine):
             self.send_header("Content-Length", str(len(payload)))
             self.end_headers()
             self.wfile.write(payload)
+
+        def traced(self, function, *args, **kwargs):
+            enabled = self.headers.get("X-Daybreak-Inspect") == "1"
+            with inspect(enabled) as calls:
+                result = function(*args, **kwargs)
+            if calls is not None:
+                result["inspection"] = calls
+            return result
 
         def do_GET(self):
             url = urlsplit(self.path)
@@ -74,12 +85,14 @@ def serve(port, engine):
                         if store not in catalog.stores:
                             return self.send_data({"error": "Unknown store"}, 400)
                         return self.send_data(
-                            catalog.market(
-                                store, params.get("q", [""])[0].strip()[:160]
+                            self.traced(
+                                catalog.market,
+                                store,
+                                params.get("q", [""])[0].strip()[:160],
                             )
                         )
                     if route := routes.get(url.path):
-                        return self.send_data(route(params))
+                        return self.send_data(self.traced(route, params))
                 return self.send_data({"error": "Unknown path"}, 404)
             except (ValueError, TypeError) as err:
                 return self.send_data({"error": str(err)}, 400)
@@ -101,13 +114,19 @@ def serve(port, engine):
                 step = json.loads(self.rfile.read(size))["step"]
                 if type(step) is not int:
                     raise ValueError("Expected an integer step")
-                with lock:
+                enabled = self.headers.get("X-Daybreak-Inspect") == "1"
+                with lock, inspect(enabled) as calls:
                     next_step = catalog.advance(step, self.path == "/restart")
                 if next_step is None:
                     return self.send_data(
                         {"error": "Refresh before changing the timeline"}, 409
                     )
-                return self.send_data({"step": next_step})
+                return self.send_data(
+                    {
+                        "step": next_step,
+                        **({"inspection": calls} if calls is not None else {}),
+                    }
+                )
             except (ValueError, TypeError, KeyError) as err:
                 return self.send_data({"error": str(err)}, 400)
             except (RuntimeError, OSError) as err:
@@ -128,5 +147,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--namespace", required=True, help="namespace initialized by load_storefront.py"
     )
+    parser.add_argument(
+        "--vector-model",
+        type=Path,
+        help="local model directory used to embed the catalog",
+    )
     args = parser.parse_args()
-    serve(args.port, Sloop(args.engine, args.namespace))
+    serve(args.port, Sloop(args.engine, args.namespace), args.vector_model)

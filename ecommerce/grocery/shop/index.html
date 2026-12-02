@@ -6,7 +6,9 @@
   <meta name="theme-color" content="#f7f4e8">
   <title>Daybreak Market | The good stuff, every day</title>
   <link rel="stylesheet" href="/shop/shop.css">
+  <script defer src="/shop/inspector.js"></script>
   <script src="/shop/shop.js" defer></script>
+<link rel="stylesheet" href="/shop/inspector.css">
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -31,6 +33,10 @@
       <form id="search-form" role="search" class="search">
         <button type="submit" aria-label="Search"><svg><use href="#search"/></svg></button>
         <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" placeholder="Search groceries, brands, and more" autocomplete="off" aria-label="Search groceries">
+        <select id="search-mode" class="search-mode" aria-label="Search mode" hidden>
+          <option value="keyword">Keyword</option>
+          <option value="vector">Semantic</option>
+        </select>
         <ul id="suggestions" role="listbox" hidden></ul>
       </form>
       <button id="store-button" class="store-button" type="button"><svg><use href="#pin"/></svg><span>Shopping at<strong id="store-name">Daybreak Market</strong></span><svg class="chevron"><use href="#down"/></svg></button>
@@ -39,7 +45,7 @@
     <nav class="aisles" aria-label="Departments"><div class="wrap" id="aisle-links"></div></nav>
   </header>
   <main id="main" class="wrap" tabindex="-1"></main>
-  <footer class="footer"><div class="wrap"><a class="wordmark" href="/shop/" data-home><svg><use href="#sun"/></svg><span>Daybreak<span class="wordmark-market">MARKET</span></span></a><div class="footer-meta"><p>Prices and availability are simulated.</p><a href="/health" id="shop-engine" hidden>Powered by SloopDB</a><a href="/ops">Market operations</a><a href="https://world.openfoodfacts.org/terms-of-use">Product photo credits</a></div></div></footer>
+  <footer class="footer"><div class="wrap"><a class="wordmark" href="/shop/" data-home><svg><use href="#sun"/></svg><span>Daybreak<span class="wordmark-market">MARKET</span></span></a><div class="footer-meta" data-inspector-mount><p>Prices and availability are simulated.</p><a href="/health" id="shop-engine" hidden>Powered by SloopDB</a><a href="/ops">Market operations</a><a href="https://world.openfoodfacts.org/terms-of-use">Product photo credits</a></div></div></footer>
   <dialog id="panel"><div class="panel-head"><h2 id="panel-title"></h2><button class="icon-button" data-close aria-label="Close"><svg><use href="#close"/></svg></button></div><div id="panel-content"></div></dialog>
   <div id="announcement" class="sr-only" aria-live="polite"></div>
 </body>

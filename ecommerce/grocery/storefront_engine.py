@@ -5,8 +5,10 @@ import os
 import re
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import datetime
 from difflib import get_close_matches
+from time import perf_counter
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -24,6 +26,8 @@ from catalog_fields import (
     selected,
 )
 from grocery import choose_basket
+from query_inspector import record
+from storefront_vectors import DIMENSION, VECTOR_FIELD, VECTOR_WINDOW
 
 ATTRS = {
     **dict.fromkeys(
@@ -184,26 +188,46 @@ class Sloop:
             data=packed(body).encode() if body is not None else None,
             headers=headers,
         )
+        started = perf_counter()
         try:
             with urlopen(request, timeout=25) as response:
-                return json.load(response)
+                result = json.load(response)
+                record(method, request.full_url, body, result, started, response.status)
+                return result
         except HTTPError as error:
             reason = error.read(1000).decode()
+            record(method, request.full_url, body, reason, started, error.code)
             raise RuntimeError(f"SloopDB HTTP {error.code}: {reason}") from error
+        except OSError as error:
+            record(method, request.full_url, body, str(error), started, None)
+            raise
 
-    def create(self):
+    def create(self, vectors=False):
         schema = {
             key: {"type": kind, "filterable": True} for key, kind in ATTRS.items()
         }
         for key in TEXT_FIELDS:
             schema[key]["full_text_search"] = ANALYZER
+        if vectors:
+            schema[VECTOR_FIELD] = {
+                "type": "vector",
+                "vector": {"dim": DIMENSION, "metric": "cosine"},
+            }
         return self.call("", {"fields": schema}, "PUT")
 
     def write(self, operation, rows):
         return self.call(":writeDocuments", {operation: rows, "durability": "durable"})
 
     def query(
-        self, filters, projection=(), limit=24, *, rank=None, sort=(), facets=None
+        self,
+        filters,
+        projection=(),
+        limit=24,
+        *,
+        rank=None,
+        sort=(),
+        facets=None,
+        window=None,
     ):
         request = {
             "filters": {"all": filters},
@@ -211,6 +235,8 @@ class Sloop:
             "limit": limit,
             "rank": rank or {"mode": "match_all"},
         }
+        if window is not None:
+            request["window"] = window
         if sort:
             request["sort"] = [
                 {"field": key, "dir": direction} for key, direction in sort
@@ -325,9 +351,15 @@ def keyword(tokens, rule):
 
 
 class Storefront:
-    def __init__(self, engine):
+    def __init__(self, engine, encoder=None):
         self.engine = engine
         self.config = engine.by_id("_settings")
+        self.encoder = encoder
+        vector_settings = self.config.get("vectors")
+        if encoder is not None and (
+            not vector_settings or encoder.hashes != vector_settings["files"]
+        ):
+            raise ValueError("The query model does not match the catalog vectors")
         self.meta_data = self.config["meta"]
         self.stores = {row["id"] for row in self.meta_data["stores"]}
         self.version = engine.health()["version"]
@@ -336,7 +368,12 @@ class Storefront:
         return self.engine.by_id("_timeline")
 
     def meta(self):
-        return {**self.meta_data, "backend": "SloopDB", "engine_version": self.version}
+        return {
+            **self.meta_data,
+            "backend": "SloopDB",
+            "engine_version": self.version,
+            "search_modes": ["keyword", "vector"] if self.encoder else ["keyword"],
+        }
 
     def store(self, params):
         preferred = param(params, "store")
@@ -396,23 +433,23 @@ class Storefront:
         page = bounded_int(param(params, "page"), 1, 1, 100000)
         base = self.filter_base(params, store)
         dimensions = self.filter_dimensions(params)
-        sort = {
-            "price_asc": (("price_cents", "asc"),),
-            "price_desc": (("price_cents", "desc"),),
-            "name": (("title_key", "asc"),),
-        }.get(param(params, "sort"))
+        sort = self.sort(params)
+        exact_id = term.removeprefix("G-")
+        barcode = (
+            exact_id.isascii()
+            and exact_id.isdigit()
+            and len(exact_id) in (8, 12, 13, 14)
+        )
+        pilot_id = bool(re.fullmatch(r"[a-z]\d{2}-\d+", term))
+        if tokens and not (barcode or pilot_id) and param(params, "mode") == "vector":
+            return self.vector_search(params, term, store, base, dimensions, sort, page)
         tie_break = (("title_key", "asc"), ("sku", "asc"))
 
         def query_page(words, page):
-            exact_id = term.removeprefix("G-")
-            if (
-                exact_id.isascii()
-                and exact_id.isdigit()
-                and len(exact_id) in (8, 12, 13, 14)
-            ):
+            if barcode:
                 population = [*base, eq("gtin", exact_id.zfill(14))]
                 rank = None
-            elif term and re.fullmatch(r"[a-z]\d{2}-\d+", term):
+            elif pilot_id:
                 population = [*base, eq("sku", term)]
                 rank = None
             else:
@@ -476,9 +513,83 @@ class Storefront:
             **({"corrected_query": corrected} if corrected else {}),
         }
 
-    def facets(self, params, population, dimensions, result):
+    @staticmethod
+    def sort(params):
+        return {
+            "price_asc": (("price_cents", "asc"),),
+            "price_desc": (("price_cents", "desc"),),
+            "name": (("title_key", "asc"),),
+        }.get(param(params, "sort"))
+
+    def vector_search(self, params, term, store, base, dimensions, sort, page):
+        if self.encoder is None:
+            raise ValueError(
+                "Semantic search requires the model used to embed this catalog"
+            )
+        ranking = {
+            "mode": "vector",
+            "field": VECTOR_FIELD,
+            "engine": "exact",
+            "vector": self.encoder.query(term),
+        }
+
+        def candidates(population, projection, order=()):
+            result = self.engine.query(
+                population,
+                projection,
+                VECTOR_WINDOW,
+                rank=ranking,
+                sort=order,
+                window=VECTOR_WINDOW if order else None,
+            )
+            return fields(result)
+
+        def scope(rows):
+            ids = [row["sku"] for row in rows]
+            return [eq("store", store), compare("in", "sku", ids)] if ids else None
+
+        order = (*sort, ("sku", "asc")) if sort else ()
+        found = candidates([*base, *dimensions.values()], CARD, order)
+        selected_scope = scope(found)
+        aggregations = (
+            self.engine.query(
+                selected_scope,
+                limit=0,
+                facets={
+                    name: cap for name, cap in FACETS.items() if name not in dimensions
+                },
+            )
+            if selected_scope
+            else {}
+        )
+        facets = self.facets(
+            params,
+            base,
+            dimensions,
+            aggregations,
+            vector_scope=lambda population: scope(candidates(population, ["sku"])),
+        )
+        pages = max(1, (len(found) + PAGE_SIZE - 1) // PAGE_SIZE)
+        page = min(page, pages)
+        offset = (page - 1) * PAGE_SIZE
+        return {
+            "items": [card(row) for row in found[offset : offset + PAGE_SIZE]],
+            "total": len(found),
+            "page": page,
+            "pages": pages,
+            "facets": facets,
+            "placements": self.placements(params, store, term) if page == 1 else [],
+            "search_mode": "vector",
+            "vector_limit": VECTOR_WINDOW,
+        }
+
+    def facets(self, params, population, dimensions, result, vector_scope=None):
         def calc(name):
             subset = [*population, *(v for k, v in dimensions.items() if k != name)]
+            if vector_scope is not None:
+                subset = vector_scope(subset)
+                if subset is None:
+                    return name, []
             response = self.engine.query(subset, limit=0, facets={name: FACETS[name]})
             values = buckets(response, name)
             if name == "brand":
@@ -498,7 +609,11 @@ class Storefront:
         counts = {name: buckets(result, name) for name in FACETS}
         if dimensions:
             with ThreadPoolExecutor(max_workers=len(dimensions)) as executor:
-                counts.update(executor.map(calc, dimensions))
+                jobs = [
+                    executor.submit(copy_context().run, calc, name)
+                    for name in dimensions
+                ]
+                counts.update(job.result() for job in jobs)
         diet = Counter()
         for row in counts.pop("diet_code"):
             for bit, value in enumerate(DIETS):
