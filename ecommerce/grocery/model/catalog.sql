@@ -1,6 +1,5 @@
 -- Reference schema for the relational generator. UTC instants are Unix seconds.
 -- Quantity columns ending in _q use the explicitly named unit or the SKU stock unit.
-PRAGMA foreign_keys = ON;
 
 CREATE TABLE source_record (
     id TEXT PRIMARY KEY NOT NULL, source TEXT NOT NULL, release TEXT NOT NULL,
