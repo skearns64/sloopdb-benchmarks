@@ -10,7 +10,7 @@ from threading import Barrier, Event
 from time import perf_counter
 
 from compare import sample, summary
-from scale import KINDS, mutate, new_client, search, source, verify
+from scale import KINDS, editorial_manifest, mutate, new_client, search, source, verify
 
 EXPECTED_FAILURES = (OSError, RuntimeError, ValueError, LookupError)
 
@@ -128,7 +128,12 @@ def run(args, report):
     args.store = prior["store"]
     args.term = prior["term"]
     args.category = prior["category_filter"]
-    manifest, records, _ = source(args.release, prior["skus"])
+    editorial = editorial_manifest(args.release, args.descriptions)
+    if editorial != prior.get("editorial"):
+        raise ValueError("Editorial manifest does not match the initial run")
+    manifest, records, _ = source(
+        args.release, prior["skus"], args.descriptions, editorial
+    )
     if manifest != prior["release"]:
         raise ValueError("USDA source manifest does not match the original run")
     expected = {
@@ -155,6 +160,8 @@ def run(args, report):
             "seconds_per_layout": args.seconds,
             "target_logical_updates_per_second": args.rate,
             "source_manifest": manifest,
+            "editorial": editorial,
+            "command": [Path(sys.argv[0]).name, *sys.argv[1:]],
             "reader_clients": 1,
             "writer_clients": 1,
         }
@@ -165,7 +172,9 @@ def run(args, report):
         if api.call(method="GET") != prior["health"]:
             raise ValueError("Loopback server identity differs from scale evidence")
         prior_layout = prior["layouts"][kind]
-        base_delta = prior_layout["mixed"]["successful_logical_updates"] % 2
+        base_delta = (
+            prior_layout.get("mixed", {}).get("successful_logical_updates", 0) % 2
+        )
         reference = expected_at_base(expected, hot, base_delta)
         before = search(
             api, kind, args.store, args.term, args.category, verify_all=True
@@ -213,6 +222,11 @@ def main():
     )
     parser.add_argument("--engine", default="http://127.0.0.1:41401")
     parser.add_argument("--seconds", type=int, default=70)
+    parser.add_argument(
+        "--descriptions",
+        type=Path,
+        help="same editorial release directory as the initial run",
+    )
     parser.add_argument("--rate", type=int, default=10)
     args = parser.parse_args()
     if args.seconds <= 0 or args.rate <= 0:
