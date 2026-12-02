@@ -5,8 +5,8 @@ import csv
 import fcntl
 import hashlib
 import json
+import os
 import re
-import sqlite3
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
@@ -139,6 +139,40 @@ def generate(row, endpoint, model, start_attempt):
     return None, start_attempt + 4
 
 
+def append_checkpoint(stream, records):
+    stream.writelines(dump(record).encode("utf-8") for record in records)
+    stream.flush()
+    os.fsync(stream.fileno())
+
+
+def read_checkpoint(stream, identity):
+    stream.seek(0)
+    config = {"identity": identity}
+    saved = {}
+    first = True
+    while True:
+        offset = stream.tell()
+        line = stream.readline()
+        if not line:
+            break
+        if not line.endswith(b"\n"):
+            # An interrupted append can only leave an incomplete last record.
+            stream.truncate(offset)
+            break
+        record = json.loads(line)
+        if first:
+            if record != config:
+                raise ValueError(
+                    "inputs or code changed; use a separate output directory"
+                )
+            first = False
+        else:
+            saved[record["id"]] = (record["description"], record["attempts"])
+    if first:
+        append_checkpoint(stream, [config])
+    return saved
+
+
 def write(args):
     if urlsplit(args.endpoint).hostname not in ("localhost", "127.0.0.1", "::1"):
         raise ValueError("the bulk job requires a loopback GPU endpoint")
@@ -146,70 +180,22 @@ def write(args):
         raise ValueError("parallel must be positive")
     root = args.output
     root.mkdir(parents=True, exist_ok=True)
-    with (
-        (root / "worker.lock").open("a") as lock,
-        sqlite3.connect(root / "work.sqlite") as db,
-    ):
+    with (root / "worker.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        db.executescript("""PRAGMA journal_mode=WAL;
-            CREATE TABLE IF NOT EXISTS config (value TEXT PRIMARY KEY);
-            CREATE TABLE IF NOT EXISTS results (id TEXT PRIMARY KEY, description TEXT, attempts INTEGER NOT NULL);""")
-        config = dump([sha(args.input), sha(Path(__file__)), args.model, CHECKPOINT])
-        old = db.execute("SELECT value FROM config").fetchone()
-        if old and old[0] != config:
-            raise ValueError("inputs or code changed; use a separate output directory")
-        with db:
-            db.execute("INSERT OR IGNORE INTO config VALUES (?)", (config,))
-
-        def remaining():
-            with args.input.open() as f:
-                for line in f:
-                    row = json.loads(line)
-                    old = db.execute(
-                        "SELECT description,attempts FROM results WHERE id=?",
-                        (row["facts"]["id"],),
-                    ).fetchone()
-                    if old is None or old[0] is None:
-                        yield row, old[1] if old else 0
-
-        work = iter(remaining())
-        total = db.execute(
-            "SELECT count(*) FROM results WHERE description IS NOT NULL"
-        ).fetchone()[0]
-        with ThreadPoolExecutor(args.parallel) as pool:
-            pending = {}
-            while True:
-                while len(pending) < args.parallel:
-                    task = next(work, None)
-                    if task is None:
-                        break
-                    row, attempt = task
-                    pending[
-                        pool.submit(generate, row, args.endpoint, args.model, attempt)
-                    ] = row["facts"]["id"]
-                if not pending:
-                    break
-                done, _ = wait(pending, return_when=FIRST_COMPLETED)
-                with db:
-                    for future in done:
-                        key = pending.pop(future)
-                        text, attempts = future.result()
-                        db.execute(
-                            "INSERT OR REPLACE INTO results VALUES (?,?,?)",
-                            (key, text, attempts),
-                        )
-                        total += int(text is not None)
-                        if text and (total == 20 or total % 1000 == 0):
-                            print(f"accepted={total}", flush=True)
+        with (root / "progress.jsonl").open("a+b") as checkpoint:
+            identity = [sha(args.input), sha(Path(__file__)), args.model, CHECKPOINT]
+            saved = read_checkpoint(checkpoint, identity)
+            total = write_pending(args, checkpoint, saved)
         partial = root / "descriptions.partial"
         missing = []
-        with args.input.open() as src, partial.open("w") as out:
-            for line in src:
+        with (
+            args.input.open(encoding="utf-8") as source,
+            partial.open("w", encoding="utf-8") as out,
+        ):
+            for line in source:
                 row = json.loads(line)
                 key = row["facts"]["id"]
-                text, attempts = db.execute(
-                    "SELECT description,attempts FROM results WHERE id=?", (key,)
-                ).fetchone()
+                text, attempts = saved.get(key, (None, 0))
                 if not text:
                     missing.append(key)
                 else:
@@ -230,6 +216,45 @@ def write(args):
             )
         partial.replace(root / "descriptions.jsonl")
         print(f"complete={total}", flush=True)
+
+
+def write_pending(args, checkpoint, saved):
+    def remaining():
+        with args.input.open(encoding="utf-8") as source:
+            for line in source:
+                row = json.loads(line)
+                description, attempts = saved.get(row["facts"]["id"], (None, 0))
+                if description is None:
+                    yield row, attempts
+
+    work = iter(remaining())
+    total = sum(text is not None for text, _ in saved.values())
+    with ThreadPoolExecutor(args.parallel) as pool:
+        pending = {}
+        while True:
+            while len(pending) < args.parallel:
+                task = next(work, None)
+                if task is None:
+                    break
+                row, attempt = task
+                pending[
+                    pool.submit(generate, row, args.endpoint, args.model, attempt)
+                ] = row["facts"]["id"]
+            if not pending:
+                break
+            done, _ = wait(pending, return_when=FIRST_COMPLETED)
+            completed = []
+            for future in done:
+                key = pending.pop(future)
+                text, attempts = future.result()
+                completed.append({"id": key, "description": text, "attempts": attempts})
+            append_checkpoint(checkpoint, completed)
+            for record in completed:
+                saved[record["id"]] = record["description"], record["attempts"]
+                total += int(record["description"] is not None)
+                if record["description"] and (total == 20 or total % 1000 == 0):
+                    print(f"accepted={total}", flush=True)
+    return total
 
 
 def assemble(source, shards, dest):

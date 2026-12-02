@@ -2,7 +2,7 @@
 
 import csv
 import json
-import sqlite3
+import re
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
@@ -81,18 +81,97 @@ def line_total(price, offer, count, when, member=False, clipped_at=None, store="
     return cents * count - uses * reward["cents_off"]
 
 
-def check():
-    db = sqlite3.connect(":memory:")
+def split_declarations(body):
+    """Split a reference table only at commas between column declarations."""
+    start = depth = 0
+    quoted = False
+    for index, char in enumerate(body):
+        if char == "'":
+            quoted = not quoted
+        elif not quoted and char == "(":
+            depth += 1
+        elif not quoted and char == ")":
+            depth -= 1
+        elif not quoted and depth == 0 and char == ",":
+            yield body[start:index].strip()
+            start = index + 1
+        if depth < 0:
+            raise ValueError("Unbalanced declaration")
+    if depth or quoted:
+        raise ValueError("Unclosed declaration")
+    yield body[start:].strip()
+
+
+def check_relations():
+    schemas = []
     for file in ("catalog.sql", "retail.sql", "trading.sql", "campaign.sql"):
-        db.executescript((ROOT / file).read_text())
-    # Prepare inserts for every relation so SQLite checks composite FK declarations too.
-    tables = [
-        row[0]
-        for row in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")
-    ]
-    for table in tables:
-        db.execute(f'EXPLAIN INSERT INTO "{table}" DEFAULT VALUES')
-    assert db.execute("PRAGMA foreign_keys").fetchone() == (1,)
+        ddl = re.sub(r"(?m)^--[^\n]*", "", (ROOT / file).read_text())
+        for statement in filter(str.strip, ddl.split(";")):
+            match = re.fullmatch(
+                r"\s*CREATE TABLE (\w+)\s*\((.*)\)\s*", statement, re.DOTALL
+            )
+            if not match:
+                raise ValueError(f"Unexpected table declaration in {file}")
+            schemas.append(match.groups())
+
+    def names(text):
+        return tuple(name.strip() for name in text.split(","))
+
+    tables, references = {}, []
+    for table, body in schemas:
+        if table in tables:
+            raise ValueError(f"Repeated table {table}")
+        columns, unique, primary = {}, set(), ()
+        for clause in split_declarations(body):
+            if match := re.fullmatch(r"(PRIMARY KEY|UNIQUE)\s*\(([^()]*)\)", clause):
+                key = names(match[2])
+                if match[1] == "PRIMARY KEY":
+                    primary = key
+                else:
+                    unique.add(key)
+                continue
+            if clause.startswith("CHECK"):
+                continue
+            if match := re.match(r"FOREIGN KEY\s*\(([^()]*)\)", clause):
+                local = names(match[1])
+            else:
+                match = re.match(r"(\w+)\s+(TEXT|INTEGER|REAL)\b", clause)
+                if not match or match[1] in columns:
+                    raise ValueError(f"Invalid column in {table}: {clause}")
+                column, kind = match.groups()
+                columns[column] = kind
+                local = (column,)
+                if "PRIMARY KEY" in clause:
+                    primary = local
+                if "UNIQUE" in clause:
+                    unique.add(local)
+            if match := re.search(r"\bREFERENCES\s+(\w+)(?:\s*\(([^()]*)\))?", clause):
+                references.append(
+                    (table, local, match[1], names(match[2]) if match[2] else ())
+                )
+        keys = unique | {primary}
+        if not primary or any(not set(key) <= columns.keys() for key in keys):
+            raise ValueError(f"Invalid reference keys in {table}")
+        tables[table] = columns, primary, keys
+
+    for table, local, target, remote in references:
+        if target not in tables:
+            raise ValueError(f"{table} refers to missing table {target}")
+        target_columns, target_primary, target_keys = tables[target]
+        remote = remote or target_primary
+        columns = tables[table][0]
+        if (
+            not set(local) <= columns.keys()
+            or remote not in target_keys
+            or tuple(columns[key] for key in local)
+            != tuple(target_columns[key] for key in remote)
+        ):
+            raise ValueError(f"Invalid foreign key {table}{local} -> {target}{remote}")
+    return len(tables)
+
+
+def check():
+    relations = check_relations()
     (vendor,) = records("vendor_items.csv")
     (item,) = records("item_master.csv")
     (inbound,) = records("receiving.csv")
@@ -166,9 +245,8 @@ def check():
         )
         == 329
     )
-    db.close()
     print(
-        f"{len(tables)} relations loaded. Source identity, stock, receipt and campaign examples passed."
+        f"{relations} relation declarations checked. Source identity, stock, receipt and campaign examples passed."
     )
 
 
