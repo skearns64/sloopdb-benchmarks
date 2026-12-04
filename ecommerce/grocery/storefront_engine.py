@@ -176,8 +176,8 @@ class Sloop:
         self.url = f"{self.base}/v1/{namespace}"
         self.key = os.getenv("SEARCHLOOP_API_KEY")
 
-    def call(self, action="", body=None, method="POST", *, base=None):
-        headers = {"Accept": "application/json"}
+    def call(self, action="", body=None, method="POST", *, base=None, markdown=False):
+        headers = {"Accept": "text/markdown" if markdown else "application/json"}
         if body is not None:
             headers["Content-Type"] = "application/json"
         if self.key:
@@ -191,11 +191,13 @@ class Sloop:
         started = perf_counter()
         try:
             with urlopen(request, timeout=25) as response:
-                result = json.load(response)
+                result = (
+                    response.read().decode("utf-8") if markdown else json.load(response)
+                )
                 record(method, request.full_url, body, result, started, response.status)
                 return result
         except HTTPError as error:
-            reason = error.read(1000).decode()
+            reason = error.read(1000).decode(errors="replace")
             record(method, request.full_url, body, reason, started, error.code)
             raise RuntimeError(f"SloopDB HTTP {error.code}: {reason}") from error
         except OSError as error:
@@ -522,17 +524,72 @@ class Storefront:
             "name": (("title_key", "asc"),),
         }.get(param(params, "sort"))
 
-    def vector_search(self, params, term, store, base, dimensions, sort, page):
+    def vector_rank(self, term):
         if self.encoder is None:
             raise ValueError(
                 "Semantic search requires the model used to embed this catalog"
             )
-        ranking = {
+        return {
             "mode": "vector",
             "field": VECTOR_FIELD,
             "engine": "exact",
             "vector": self.encoder.query(term),
         }
+
+    def inspect_query(self, request):
+        if not isinstance(request, dict):
+            raise TypeError("Expected a query object")
+        mode = request.get("mode")
+        text = request.get("text")
+        if not isinstance(text, str) or not text.strip() or len(text.encode()) > 8192:
+            raise ValueError("Enter a query of up to 8 KiB")
+        text = text.strip()
+        if mode == "slq":
+            return self.engine.call(":slq", {"slq": text, "query_timeout_ms": 8000})
+        if mode not in ("keyword", "semantic", "agentic"):
+            raise ValueError("Choose a query mode")
+        store = request.get("store")
+        if not isinstance(store, str) or store not in self.stores:
+            raise ValueError("Choose a Daybreak store")
+        limit = request.get("limit")
+        if type(limit) is not int or not 1 <= limit <= 50:
+            raise ValueError("Choose a row limit between 1 and 50")
+        filters = [eq("store", store)]
+        if mode == "agentic":
+            markdown = request.get("format") == "markdown"
+            return self.engine.call(
+                "/v1/agent/search",
+                {
+                    "scope": [self.engine.namespace],
+                    "query": text,
+                    "effort": "medium",
+                    "filters": {"all": filters},
+                    "limit": limit,
+                    "format": "markdown" if markdown else "json",
+                    "include_queries": True,
+                    "include_anchors": False,
+                },
+                base=self.engine.base,
+                markdown=markdown,
+            )
+        rank = self.vector_rank(text) if mode == "semantic" else rank_text(text)
+        return self.engine.query(
+            filters,
+            (
+                "sku",
+                "title",
+                "brand",
+                "department",
+                "category",
+                "price_cents",
+                "availability",
+            ),
+            limit,
+            rank=rank,
+        )
+
+    def vector_search(self, params, term, store, base, dimensions, sort, page):
+        ranking = self.vector_rank(term)
 
         def candidates(population, projection, order=()):
             result = self.engine.query(

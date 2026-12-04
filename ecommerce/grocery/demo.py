@@ -28,6 +28,12 @@ def serve(port, engine, embedding_endpoint=None):
     lock = RLock()
     routes = {
         "/api/shop/meta": lambda _: catalog.meta(),
+        "/api/inspector/meta": lambda _: {
+            "namespace": engine.namespace,
+            "stores": catalog.meta_data["stores"],
+            "default_store": catalog.meta_data["default_store"],
+            "semantic": catalog.encoder is not None,
+        },
         "/api/shop/search": catalog.search,
         "/api/shop/suggest": catalog.suggest,
         "/api/shop/product": catalog.product,
@@ -104,6 +110,8 @@ def serve(port, engine, embedding_endpoint=None):
                 return self.send_data({"error": "SloopDB request failed"}, 502)
 
         def do_POST(self):
+            if self.path == "/api/inspector/query":
+                return self.run_query()
             if self.path not in ("/advance", "/restart"):
                 return self.send_data({"error": "Unknown path"}, 404)
             if self.headers.get("Content-Type") != "application/json":
@@ -133,6 +141,32 @@ def serve(port, engine, embedding_endpoint=None):
             except (RuntimeError, OSError) as err:
                 self.log_error("%s", err)
                 return self.send_data({"error": "SloopDB request failed"}, 502)
+
+        def run_query(self):
+            host = self.headers.get("Host")
+            if host not in (
+                f"localhost:{port}",
+                f"127.0.0.1:{port}",
+            ) or self.headers.get("Origin") not in (None, f"http://{host}"):
+                return self.send_data({"error": "Open the inspector on localhost"}, 403)
+            if self.headers.get_content_type() != "application/json":
+                return self.send_data({"error": "Expected JSON"}, 415)
+            with inspect(True) as calls:
+                try:
+                    size = int(self.headers.get("Content-Length", 0))
+                    if not 0 < size <= 24_576:
+                        raise ValueError("Invalid request size")
+                    body = json.loads(self.rfile.read(size))
+                    result = catalog.inspect_query(body)
+                    return self.send_data({"result": result, "inspection": calls})
+                except (ValueError, TypeError) as err:
+                    return self.send_data({"error": str(err), "inspection": calls}, 400)
+                except (RuntimeError, OSError) as err:
+                    upstream = calls[-1]["status"] if calls else None
+                    code = upstream if upstream and upstream >= 400 else 502
+                    return self.send_data(
+                        {"error": str(err), "inspection": calls}, code
+                    )
 
     print(
         f"Daybreak on http://127.0.0.1:{port} backed by SloopDB {catalog.version}",

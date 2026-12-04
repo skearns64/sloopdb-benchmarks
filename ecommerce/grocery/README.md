@@ -39,6 +39,10 @@ Check a fresh disposable demo with `python3 check_storefront.py`. When running t
 
 Open **Query inspector** in the storefront footer or the operations console. Open it before an action or load the page with `?inspect=1` to capture from the start. The inspector shows the SloopDB route, HTTP status and elapsed time, and previews of the actual request and response. Searches expose the ranking request, facet aggregations, and any placement lookups. Advancing the inventory replay captures the durable write and the refreshed reads. Capture can be paused or cleared.
 
+Open **Run queries** in the inspector, or [open the runner directly](http://127.0.0.1:8097/?inspector=run). Keyword and Semantic send native ranked queries to the selected store. Agentic search calls `/v1/agent/search` for evidence, analytics and generated queries. SLQ sends the editor text to the namespace's `:slq` route. The sample SLQ counts products by department. Use **Run query** or **Ctrl/Cmd+Enter** to execute it.
+
+Choose **Raw JSON**, **Markdown**, or **Rendered rows**. Agentic search can request native Markdown. Keyword, Semantic and SLQ convert their JSON results to Markdown tables locally. Other view changes reuse the returned payload. Captured calls still display bounded previews, and direct runs show their request traces alongside the full returned payload.
+
 ### Enable semantic search
 
 Semantic mode uses 2,048-dimensional NVIDIA Nemotron 3.5 Embed 1B BF16 embeddings and exact cosine ranking in SloopDB. The search applies the selected store and filters before ranking, and returns up to 120 candidates. Each facet counts the vector candidates with that facet's own selection lifted. Price and name sorting reorder those candidates. Barcode and SKU lookups stay exact.
