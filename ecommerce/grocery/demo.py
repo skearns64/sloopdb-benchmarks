@@ -38,7 +38,7 @@ def serve(port, engine, embedding_endpoint=None):
         "/api/shop/suggest": catalog.suggest,
         "/api/shop/product": catalog.product,
         "/api/shop/recommend": catalog.recommend,
-        "/health": lambda _: {"backend": "SloopDB", "engine": engine.health()},
+        "/health": lambda _: {"backend": "SloopDB", "engine": catalog.health()},
     }
 
     class Grocery(BaseHTTPRequestHandler):
@@ -168,8 +168,9 @@ def serve(port, engine, embedding_endpoint=None):
                         {"error": str(err), "inspection": calls}, code
                     )
 
+    version = f" {catalog.version}" if catalog.version else ""
     print(
-        f"Daybreak on http://127.0.0.1:{port} backed by SloopDB {catalog.version}",
+        f"Daybreak on http://127.0.0.1:{port} backed by SloopDB{version}",
         flush=True,
     )
     ThreadingHTTPServer(("127.0.0.1", port), Grocery).serve_forever()
