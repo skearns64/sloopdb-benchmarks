@@ -18,6 +18,12 @@ python3 demo.py --engine http://127.0.0.1:8080 --namespace daybreak
 
 Open [Daybreak Market](http://127.0.0.1:8097/) or the [operations console](http://127.0.0.1:8097/ops). In the console, reserve the last promoted package of white corn tortillas at Elm Street. The gluten-free taco basket switches to yellow corn tortillas, and the store listing becomes out of stock in the storefront. Lake Avenue keeps its inventory. Restart rewinds the shared demo clock.
 
+Check the running storefront with `curl --fail http://127.0.0.1:8097/health`.
+Daybreak reads the catalog settings through `POST /v1/{namespace}:query` using
+the configured credentials. A successful read returns `engine.status` of `ok`.
+Some managed endpoints expose only `/v1/` routes. If the server version probe
+at `GET /health` returns 404, Daybreak displays **SloopDB** without a version.
+
 ### Run with 175,000 branded products
 
 Prepare the [USDA catalog, optional GPU descriptions and weekly commercial feed](generation/README.md) and [optional exact-barcode photographs](generation/packshots.md). Load the source files into a fresh namespace once. Reconnect to that namespace to restart the web process.

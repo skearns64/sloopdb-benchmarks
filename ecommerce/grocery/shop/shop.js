@@ -625,7 +625,9 @@ async function initialize() {
     if (meta.embedding_model) searchMode.title = meta.embedding_model.model;
     const engine = $("#shop-engine");
     engine.hidden = meta.backend !== "SloopDB";
-    if (!engine.hidden) engine.title = `SloopDB ${meta.engine_version}`;
+    if (!engine.hidden) {
+      engine.title = meta.engine_version ? `SloopDB ${meta.engine_version}` : "SloopDB";
+    }
     if (!currentStore()) store = meta.default_store;
     draw();
   } catch {

@@ -251,8 +251,14 @@ class Sloop:
             }
         return self.call(":query", request)
 
-    def health(self):
-        return self.call("/health", method="GET", base=self.base)
+    def version(self):
+        # A managed endpoint may expose only /v1 routes.
+        try:
+            return self.call("/health", method="GET", base=self.base).get("version")
+        except RuntimeError as error:
+            if isinstance(error.__cause__, HTTPError) and error.__cause__.code == 404:
+                return None
+            raise
 
     def controls(self, identities):
         if not identities:
@@ -364,7 +370,12 @@ class Storefront:
             raise ValueError("The query model does not match the catalog vectors")
         self.meta_data = self.config["meta"]
         self.stores = {row["id"] for row in self.meta_data["stores"]}
-        self.version = engine.health()["version"]
+        self.version = engine.version()
+
+    def health(self):
+        # Read the same catalog that serves this storefront, even after startup.
+        self.engine.by_id("_settings")
+        return {"status": "ok", "version": self.version}
 
     def state(self):
         return self.engine.by_id("_timeline")
